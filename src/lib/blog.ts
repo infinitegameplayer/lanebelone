@@ -77,6 +77,7 @@ export const LIVE_SLUGS: string[] = [
   'once-you-know-the-scales',
   'the-jacket-stayed-on',
   'so-what-do-you-do',
+  'where-its-been-trained-to-go',
 ]
 
 // Combined set used for static generation and URL resolution.

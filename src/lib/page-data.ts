@@ -647,13 +647,14 @@ export const linkHub: LinkHubItem[] = [
     href: 'https://www.sidequesthq.co/products/the-alive-business',
     icon: 'book',
   },
-  // Rotating episode slot. Infinite Player Season visit 7 (2026-11-23) opens
-  // the Operator's Guide free door test, so the slot points there.
+  // Rotating episode slot. Infinite Player Season visit 8 (2026-11-30) opens
+  // with One Alive Thing as its door, which already holds the featured slot,
+  // so the slot carries the week's cameo, the Sovereign Life Playbook.
   {
-    label: "The Operator's Guide",
-    sublabel: 'Free working sessions for finding where AI fits in your business',
-    href: 'https://www.sidequesthq.co/operators-guide',
-    icon: 'compass',
+    label: 'Sovereign Life Playbook',
+    sublabel: 'Design your days around the places you choose to explore',
+    href: 'https://www.sidequesthq.co/products/sovereign-life-playbook',
+    icon: 'book',
   },
   {
     label: 'The Full Library',
