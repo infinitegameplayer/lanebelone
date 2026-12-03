@@ -60,6 +60,11 @@ describe('proxy', () => {
     expect(res.headers.get('x-middleware-request-content-security-policy')).toBe(sent)
   })
 
+  it('gives a prerendered nonce page its nonce too', () => {
+    const res = proxy(new NextRequest('https://www.lanebelone.com/articles/join', { headers: { 'sec-purpose': 'prefetch;prerender' } }))
+    expect(res.headers.get('content-security-policy')).toMatch(/script-src 'self' 'nonce-[A-Za-z0-9+/=]+' /)
+  })
+
   it('passes every other page through untouched, so it keeps its hash policy', () => {
     for (const p of ['/', '/about', '/blog', '/llms.txt']) {
       const res = proxy(new NextRequest(`https://www.lanebelone.com${p}`))

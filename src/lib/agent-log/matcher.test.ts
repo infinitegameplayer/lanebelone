@@ -70,14 +70,20 @@ describe('the proxy matcher', () => {
     expect(reaches('/about', { accept: 'text/markdown' })).toBe(true)
   })
 
-  it('never reaches the API, build assets, the markdown handler, static files or a prefetch', () => {
+  it('never reaches the API, build assets, the markdown handler or static files', () => {
     for (const p of ['/api/form-submit', '/api/newsletter', '/_next/static/chunks/a.js', '/_next/image', '/markdown/about', '/images/x.png', '/favicon.ico', '/fonts/a.woff2', '/x.css', '/x.js.map']) {
       expect(reaches(p), p).toBe(false)
     }
-    expect(reaches('/about', { 'next-router-prefetch': '1' })).toBe(false)
-    expect(reaches('/about', { purpose: 'prefetch' })).toBe(false)
-    expect(reaches('/about', { 'sec-purpose': 'prefetch' })).toBe(false)
-    expect(reaches('/about', { 'sec-purpose': 'prefetch;prerender' })).toBe(false)
     expect(reaches('/markdown')).toBe(false)
+  })
+
+  // A browser that prefetches or prerenders a nonce page keeps the response it
+  // fetched, so the prefetch must reach the proxy and take the nonce; without
+  // it the page falls to the hash-only static policy and never hydrates. The
+  // writer leaves it out of the log (agent-log.test.ts, logPageRequest).
+  it('reaches a prefetch or prerender, so a nonce page keeps its nonce', () => {
+    for (const h of [{ 'next-router-prefetch': '1' }, { purpose: 'prefetch' }, { 'sec-purpose': 'prefetch' }, { 'sec-purpose': 'prefetch;prerender' }]) {
+      expect(reaches('/articles/join', h), JSON.stringify(h)).toBe(true)
+    }
   })
 })
