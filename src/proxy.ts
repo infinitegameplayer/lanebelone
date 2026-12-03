@@ -47,19 +47,15 @@ export function proxy(request: NextRequest, event?: NextFetchEvent) {
 
 // Matcher values must be literals. Every path except the API, build output,
 // the markdown handler (the proxy runs before rewrites, so it sees the page
-// path an agent asked for) and static asset files, with Next's prefetches left
-// out by their own headers. Agent discovery files (.txt, .md, .xml) are
-// reached; src/lib/agent-log/discovery.ts lists them and its matcher.test.ts
-// holds them. Redirected requests never reach the proxy (redirects run first).
+// path an agent asked for) and static asset files. Prefetches reach it: a
+// browser that prerenders a nonce page keeps the response it fetched, and
+// without its nonce that page falls to the hash-only static policy and never
+// hydrates; the writer leaves prefetches out of the log. Agent discovery files
+// (.txt, .md, .xml) are reached; src/lib/agent-log/discovery.ts lists them and
+// its matcher.test.ts holds them. Redirected requests never reach the proxy
+// (redirects run first).
 export const config = {
   matcher: [
-    {
-      source: '/((?!api/|_next/|markdown(?:/|$)|.*\\.(?:png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|eot|css|js|mjs|map)$).*)',
-      missing: [
-        { type: 'header', key: 'next-router-prefetch' },
-        { type: 'header', key: 'purpose', value: 'prefetch' },
-        { type: 'header', key: 'sec-purpose', value: '.*prefetch.*' },
-      ],
-    },
+    '/((?!api/|_next/|markdown(?:/|$)|.*\\.(?:png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|eot|css|js|mjs|map)$).*)',
   ],
 }

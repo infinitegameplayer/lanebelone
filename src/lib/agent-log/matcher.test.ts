@@ -82,7 +82,8 @@ describe('the proxy matcher', () => {
   // it the page falls to the hash-only static policy and never hydrates. The
   // writer leaves it out of the log (agent-log.test.ts, logPageRequest).
   it('reaches a prefetch or prerender, so a nonce page keeps its nonce', () => {
-    for (const h of [{ 'next-router-prefetch': '1' }, { purpose: 'prefetch' }, { 'sec-purpose': 'prefetch' }, { 'sec-purpose': 'prefetch;prerender' }]) {
+    const prefetches: Record<string, string>[] = [{ 'next-router-prefetch': '1' }, { purpose: 'prefetch' }, { 'sec-purpose': 'prefetch' }, { 'sec-purpose': 'prefetch;prerender' }]
+    for (const h of prefetches) {
       expect(reaches('/articles/join', h), JSON.stringify(h)).toBe(true)
     }
   })
