@@ -32,7 +32,7 @@ export default function PrivacyPage() {
           Privacy Policy
         </h1>
         <p className="text-parchment/40 text-sm mb-12" style={{ fontFamily: 'var(--font-body)' }}>
-          Effective date: November 2026
+          Effective date: December 2026
         </p>
 
         <div className="flex flex-col gap-10 text-parchment/70 leading-relaxed" style={{ fontFamily: 'var(--font-body)' }}>
@@ -51,6 +51,9 @@ export default function PrivacyPage() {
             </h2>
             <p>
               This site may use basic, privacy-respecting analytics to understand how people are finding and using the site. The site also keeps a short note in your browser of how you first arrived (a link&apos;s campaign tags and the site that sent you) for up to a year, and passes it along when you follow a link to sidequesthq.co or infinitegameos.io. We do not use invasive tracking, and we do not sell or share analytics data with third parties.
+            </p>
+            <p className="mt-3">
+              Our server also keeps a short record of each page request: the page, the time, the kind of software that asked for it (a browser, a search engine or an AI agent), the browser family, the site that linked to it, the country and a marker that changes every day. The same marker is used on lanebelone.com, sidequesthq.co and infinitegameos.io, so a path between the three sites can be counted within a day. The record holds no name or email, but if your email is linked to your analytics activity, the two could be matched by the time of a visit. Your IP address is never stored.
             </p>
           </div>
 

@@ -23,6 +23,28 @@ const UMAMI_URL = process.env.NEXT_PUBLIC_UMAMI_URL || ''
 const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com'
 const POSTHOG_ASSETS = 'https://us-assets.i.posthog.com'
 
+// The pages that take the nonce policy from src/proxy.ts: each renders on every
+// request (force-dynamic), so Next stamps the nonce on its scripts. The
+// /preferences/ prefix keeps the reach the proxy matcher gave it before the
+// Agent Visit Log ('/preferences/:path*'). Since then (step 8, 2026-12-03) the
+// matcher reaches every page, so this rule, not the matcher, decides where the
+// nonce policy goes; src/lib/proxy-matcher.test.ts holds it to every
+// force-dynamic page and keeps every prerendered page off it.
+export const NONCE_ROUTES: ReadonlySet<string> = new Set([
+  '/preferences',
+  '/unsubscribe',
+  '/articles-subscribed',
+  '/articles/join',
+  '/articles/leave',
+  '/personal/join',
+  '/personal/leave',
+])
+const NONCE_PREFIXES = ['/preferences/']
+
+export function isNonceRoute(pathname: string): boolean {
+  return NONCE_ROUTES.has(pathname) || NONCE_PREFIXES.some((p) => pathname.startsWith(p))
+}
+
 export function buildCsp(scriptSources: string[]): string {
   return [
     "default-src 'self'",
