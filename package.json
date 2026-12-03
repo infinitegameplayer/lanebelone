@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "prebuild": "node scripts/check-descriptions.mjs && node scripts/sync-llms-counts.mjs && node scripts/route-dates.mjs && npm run test:guards",
-    "test:guards": "vitest run src/lib/csp.test.ts src/lib/csp-loads.test.ts src/lib/redirects.test.ts",
+    "test:guards": "vitest run src/lib/csp.test.ts src/lib/csp-loads.test.ts src/lib/redirects.test.ts src/lib/proxy-matcher.test.ts src/lib/agent-log/agent-log.test.ts src/lib/agent-log/request-path.test.ts src/lib/agent-log/shared-files.test.ts src/lib/agent-log/matcher.test.ts",
     "route-dates": "node scripts/route-dates.mjs",
     "build": "node scripts/build-with-csp.mjs",
     "start": "next start",
