@@ -121,7 +121,7 @@ const citePageGraph = {
       ],
       isbn: '173525472X',
       url: 'https://www.amazon.com/Unleash-Your-Humble-Alpha-Presence/dp/173525472X',
-      datePublished: '2023',
+      datePublished: '2020',
       description: 'A framework for leaders navigating the intersection of inner life and outer impact. Written for veterans, entrepreneurs and natural leaders.',
     },
     {
@@ -237,12 +237,12 @@ const worksFrameworks: CitedWork[] = [
     description: 'A framework for leaders navigating the intersection of inner life and outer impact. Written for veterans, entrepreneurs and natural leaders.',
     canonicalUrl: SITE,
     citation: {
-      apa: 'Belone, L., & Kuhn, S. (2023). Unleash your Humble Alpha.',
-      chicago: 'Belone, Lane, and Steven Kuhn. Unleash Your Humble Alpha. 2023.',
+      apa: 'Belone, L., & Kuhn, S. (2020). Unleash your Humble Alpha.',
+      chicago: 'Belone, Lane, and Steven Kuhn. Unleash Your Humble Alpha. 2020.',
       bibtex: `@book{belone_kuhn_humble_alpha,
   author = {Belone, Lane and Kuhn, Steven},
   title  = {Unleash Your Humble Alpha},
-  year   = {2023}
+  year   = {2020}
 }`,
     },
   },
