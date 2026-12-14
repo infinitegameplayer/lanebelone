@@ -647,14 +647,13 @@ export const linkHub: LinkHubItem[] = [
     href: 'https://www.sidequesthq.co/products/the-alive-business',
     icon: 'book',
   },
-  // Rotating episode slot. Infinite Player Season fire week (2026-12-07) opens
-  // with One Alive Thing as its door, which already holds the featured slot,
-  // and carries no cameo, so the slot carries the week's letter itself.
+  // Rotating episode slot. Infinite Player Season visit 9 (2026-12-14) opens
+  // the Your AI's Charter free door test, so the slot points there.
   {
-    label: 'The Light Still Lands',
-    sublabel: 'Why is it often much easier to give than to receive?',
-    href: '/blog/f/the-light-still-lands',
-    icon: 'writing',
+    label: "Your AI's Charter",
+    sublabel: 'Your rules for how your AI works with you, free',
+    href: 'https://www.sidequesthq.co/charter',
+    icon: 'compass',
   },
   {
     label: 'The Full Library',

@@ -79,6 +79,7 @@ export const LIVE_SLUGS: string[] = [
   'so-what-do-you-do',
   'where-its-been-trained-to-go',
   'the-light-still-lands',
+  'a-little-piece-of-home',
 ]
 
 // Combined set used for static generation and URL resolution.
