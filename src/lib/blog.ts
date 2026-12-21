@@ -80,6 +80,7 @@ export const LIVE_SLUGS: string[] = [
   'where-its-been-trained-to-go',
   'the-light-still-lands',
   'a-little-piece-of-home',
+  'the-team-you-cant-afford',
 ]
 
 // Combined set used for static generation and URL resolution.

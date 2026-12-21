@@ -647,12 +647,13 @@ export const linkHub: LinkHubItem[] = [
     href: 'https://www.sidequesthq.co/products/the-alive-business',
     icon: 'book',
   },
-  // Rotating episode slot. Infinite Player Season visit 9 (2026-12-14) opens
-  // the Your AI's Charter free door test, so the slot points there.
+  // Rotating episode slot. Infinite Player Season visit 10 (2026-12-21) names
+  // The Alive Business, already featured above, so the slot points at the
+  // concept the piece turns on: a team of people and AI around your center.
   {
-    label: "Your AI's Charter",
-    sublabel: 'Your rules for how your AI works with you, free',
-    href: 'https://www.sidequesthq.co/charter',
+    label: 'AI-First vs AI-Complemented',
+    sublabel: 'Keep your creativity at the center and let AI amplify from there',
+    href: 'https://www.infinitegameos.io/concepts/ai-first-vs-ai-complemented',
     icon: 'compass',
   },
   {
