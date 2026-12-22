@@ -50,6 +50,11 @@ export function buildCsp(scriptSources: string[]): string {
     "default-src 'self'",
     `script-src ${["'self'", ...scriptSources, POSTHOG_HOST, POSTHOG_ASSETS, UMAMI_URL].filter(Boolean).join(' ')}`,
     "style-src 'self' 'unsafe-inline'",
+    // img-src stays open to https: by choice (Site Update 2026-12-21). A live read
+    // of all 71 sitemap pages found images from this origin and from
+    // img1.wsimg.com (30 legacy blog posts from the GoDaddy site) and no other
+    // host. PostHog surveys and its toolbar draw images from hosts no page names,
+    // and only a browser run can list those. Narrow this once that run exists.
     "img-src 'self' data: https:",
     "font-src 'self' data:",
     `connect-src ${["'self'", POSTHOG_HOST, POSTHOG_ASSETS, UMAMI_URL].filter(Boolean).join(' ')}`,

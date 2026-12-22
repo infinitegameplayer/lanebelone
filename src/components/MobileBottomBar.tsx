@@ -205,6 +205,10 @@ export default function MobileBottomBar({ kind, formName, triggerId, triggerRati
               name="website"
               tabIndex={-1}
               autoComplete="off"
+              data-1p-ignore
+              data-lpignore="true"
+              data-bwignore="true"
+              data-form-type="other"
               aria-hidden="true"
               value={website}
               onChange={(e) => setWebsite(e.target.value)}
