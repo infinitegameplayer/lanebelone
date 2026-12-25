@@ -7,6 +7,7 @@ export const metadata: Metadata = {
     canonical: 'https://www.lanebelone.com/privacy',
     types: {
       'application/rss+xml': 'https://www.lanebelone.com/rss.xml',
+      'text/markdown': 'https://www.lanebelone.com/markdown/privacy',
     },
   },
   openGraph: {
@@ -16,11 +17,13 @@ export const metadata: Metadata = {
     title: 'Privacy Policy · Lane Belone',
     description: 'Privacy policy for lanebelone.com: how we collect, use and protect your information.',
     url: 'https://www.lanebelone.com/privacy',
+    images: ['https://www.lanebelone.com/opengraph-image'],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Privacy Policy · Lane Belone',
     description: 'Privacy policy for lanebelone.com: how we collect, use and protect your information.',
+    images: ['https://www.lanebelone.com/opengraph-image'],
   },
 }
 
