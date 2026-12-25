@@ -20,11 +20,13 @@ export const metadata: Metadata = {
     title: 'Links · Lane Belone',
     description: "Every Lane Belone destination in one place. Explorer's Side Quests, The Alive Business, the writing, the Infinite Game OS and more.",
     url: 'https://www.lanebelone.com/links',
+    images: ['https://www.lanebelone.com/opengraph-image'],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Links · Lane Belone',
     description: 'Every Lane Belone destination in one place.',
+    images: ['https://www.lanebelone.com/opengraph-image'],
   },
 }
 
