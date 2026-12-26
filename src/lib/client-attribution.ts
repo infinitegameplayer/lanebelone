@@ -8,6 +8,8 @@
 // the current visit. Every storage call is wrapped: a throwing storage never
 // throws out of this module.
 
+import { isAnalyticsOff } from '@/lib/visitor-choice'
+
 export const FIRST_TOUCH_KEY = 'first_touch'
 export const FIRST_TOUCH_TTL_MS = 365 * 24 * 60 * 60 * 1000
 
@@ -142,6 +144,7 @@ export function readFirstTouch(now: number = Date.now()): FirstTouch {
 
 /** Keep `ft` as first touch unless a live record already exists. */
 export function rememberFirstTouch(ft: FirstTouch, now: number = Date.now()): void {
+  if (isAnalyticsOff()) return
   try {
     if (readKept(now)) return
     const session = readSession()

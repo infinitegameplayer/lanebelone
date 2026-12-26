@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { AnalyticsChoice } from '@/components/AnalyticsChoice'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -53,11 +54,24 @@ export default function PrivacyPage() {
               Cookies and analytics
             </h2>
             <p>
-              This site may use basic, privacy-respecting analytics to understand how people are finding and using the site. The site also keeps a short note in your browser of how you first arrived (a link&apos;s campaign tags and the site that sent you) for up to a year, and passes it along when you follow a link to sidequesthq.co or infinitegameos.io. We do not use invasive tracking, and we do not sell or share analytics data with third parties.
+              This site uses Umami and PostHog to understand how people find and use it: pages viewed, clicks and, in PostHog, recordings of how a page is used, with everything typed into a form masked. PostHog keeps an identifier in your browser. Umami sets no cookies. The site also keeps a short note in your browser of how you first arrived (a link&apos;s campaign tags and the site that sent you) for up to a year, and passes it along when you follow a link to sidequesthq.co or infinitegameos.io. Neither tool runs on the email preferences page. We do not sell or share analytics data with third parties.
             </p>
             <p className="mt-3">
               Our server also keeps a short record of each page request: the page, the time, the kind of software that asked for it (a browser, a search engine or an AI agent), the browser family, the site that linked to it, the country and a marker that changes every day. The same marker is used on lanebelone.com, sidequesthq.co and infinitegameos.io, so a path between the three sites can be counted within a day. The record holds no name or email, but if your email is linked to your analytics activity, the two could be matched by the time of a visit. Your IP address is never stored.
             </p>
+          </div>
+
+          <div>
+            <h2 className="text-xl text-parchment/90 mb-3" style={{ fontFamily: 'var(--font-display)' }}>
+              Your choice
+            </h2>
+            <p>
+              You can turn analytics off here. That stops Umami and PostHog in this browser and clears the identifier and the note of how you first arrived. It doesn&apos;t reach what was recorded before. If your browser sends Global Privacy Control, analytics is already off.
+            </p>
+            <p className="mt-3 mb-4">
+              The choice stays in this browser and covers this site. sidequesthq.co and infinitegameos.io each have their own switch. The short server record described above keeps running, since it holds no name or email.
+            </p>
+            <AnalyticsChoice />
           </div>
 
           <div>
