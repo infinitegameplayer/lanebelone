@@ -466,6 +466,17 @@ export const libraryAliveBusiness: LibraryFlagship = {
   image: `${SQHQ_BLOB}/the-alive-business/cover-4x3.png`,
 }
 
+// The pair to The Alive Business, for the life around it. Live 2026-12-26, the
+// day the Playbook Trilogy left the shelf.
+export const libraryAliveLife: LibraryFlagship = {
+  title: 'The Alive Life',
+  oneLiner:
+    'A digital guide to designing your life around what feels alive, with practices you do on paper and a rhythm for coming back to them.',
+  price: '$147',
+  href: 'https://www.sidequesthq.co/products/the-alive-life',
+  image: `${SQHQ_BLOB}/the-alive-life/cover-4x3.png`,
+}
+
 // Second playbook on the shelf. Live 2026-06-11.
 export const libraryCfp: LibraryFlagship = {
   title: 'Creator Flywheel Playbook',
@@ -483,6 +494,8 @@ export const libraryCfp: LibraryFlagship = {
 export const libraryBlurbs: Record<string, string> = {
   'https://www.sidequesthq.co/products/the-alive-business':
     "The deepest build in the library. Where the Playbook installs your flywheel, this installs the whole business around it, from the governance your AI holds to the instruments that keep it running. For the Creator ready to run a company that still feels entirely their own.",
+  'https://www.sidequesthq.co/products/the-alive-life':
+    'A digital guide to designing your life around what feels alive, with practices you do on paper and a rhythm for coming back to them. It starts with what keeps coming back and builds outward from there: your days, your month, your next quest and the people you play it with.',
   'https://www.sidequesthq.co/products/sovereign-life-playbook':
     "The ground the other two playbooks stand on. A framework for designing your life from the inside out, from what you actually want to how you live it day to day. It comes with an AI Companion to walk the whole thing beside you. The place to go when you're ready to go all in.",
   'https://www.sidequesthq.co/products/side-quest-playbook':
@@ -545,19 +558,6 @@ export const libraryCollections: LibraryCollection[] = [
       'All six Field Guides, the business axis and the personal axis together. The complete practice for working with AI on your own terms, in your company and in your own mind both. The widest doorway into the whole approach.',
   },
 ]
-
-// The playbook bundle. Lives with the Playbooks shelf, not the Field Guide
-// Collections, since its members are the three playbooks. Live 2026-07-06 at $97,
-// saving $54 against the three bought separately.
-export const libraryTrilogy: LibraryCollection = {
-  title: 'The Playbook Trilogy',
-  price: '$97',
-  savings: 'Save $54',
-  href: 'https://www.sidequesthq.co/products/playbook-trilogy',
-  members: [librarySlp, librarySqp, libraryCfp],
-  blurb:
-    'The three playbooks as one arc. The Sovereign Life Playbook, the Side Quest Playbook and the Creator Flywheel Playbook. The life you design, the adventure you live and the engine that carries the work, the whole practice held together.',
-}
 
 export interface LibraryBook {
   title: string
