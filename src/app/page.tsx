@@ -16,7 +16,7 @@ import {
   librarySlp,
   librarySqp,
   libraryCfp,
-  libraryTrilogy,
+  libraryAliveLife,
   libraryFreeReading,
 } from '@/lib/page-data'
 
@@ -475,10 +475,16 @@ export default function HomePage() {
         </SectionReveal>
         <SectionReveal>
           <p className="home-collection-line">
-            Three playbooks for the life, the motion and the engine, {playbookRange} each. Or{' '}
-            <a href={libraryTrilogy.href} target="_blank" rel="noopener">
-              all three as {libraryTrilogy.title}, {libraryTrilogy.price} &rarr;
+            For the life around it:{' '}
+            <a href={libraryAliveLife.href} target="_blank" rel="noopener">
+              {libraryAliveLife.title}, {libraryAliveLife.price} &rarr;
             </a>
+          </p>
+        </SectionReveal>
+        <SectionReveal>
+          <p className="home-collection-line">
+            Three playbooks for the life, the motion and the engine, {playbookRange} each.{' '}
+            <Link href="/library">See them in the library &rarr;</Link>
           </p>
         </SectionReveal>
         <SectionReveal>

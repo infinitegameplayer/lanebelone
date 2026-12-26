@@ -8,7 +8,7 @@ import {
   librarySlp,
   librarySqp,
   libraryCfp,
-  libraryTrilogy,
+  libraryAliveLife,
   aiBusinessArc,
   aiPersonalArc,
   libraryBlurbs,
@@ -18,7 +18,7 @@ import {
 } from '@/lib/page-data'
 
 const DESCRIPTION =
-  'The library of Lane Belone. An operating system, three playbooks and the Trilogy that binds them, six AI Field Guides across the business and personal arcs, three Collections, two free reads and a book. Tools for playing the game of your life more beautifully.'
+  'The library of Lane Belone. An operating system, a guide to the life around it, three playbooks, six AI Field Guides across the business and personal arcs, three Collections, two free reads and a book. Tools for playing the game of your life more beautifully.'
 
 export const metadata: Metadata = {
   title: 'Library',
@@ -55,10 +55,10 @@ const portrait = (img: string) => img.replace('cover-4x3', 'cover-display')
 // Side Quest HQ; this page carries CollectionPage plus a lightweight ItemList.
 const catalog = [
   { name: libraryAliveBusiness.title, url: libraryAliveBusiness.href },
+  { name: libraryAliveLife.title, url: libraryAliveLife.href },
   { name: librarySlp.title, url: librarySlp.href },
   { name: librarySqp.title, url: librarySqp.href },
   { name: libraryCfp.title, url: libraryCfp.href },
-  { name: libraryTrilogy.title, url: libraryTrilogy.href },
   ...aiBusinessArc.map(c => ({ name: c.title, url: c.href })),
   ...aiPersonalArc.map(c => ({ name: c.title, url: c.href })),
   ...libraryCollections.map(c => ({ name: c.title, url: c.href })),
@@ -243,6 +243,21 @@ export default function LibraryPage() {
           />
         </SectionReveal>
 
+        {/* The Alive Life */}
+        <SectionReveal>
+          <ShelfLabel>The Life Around It</ShelfLabel>
+        </SectionReveal>
+        <SectionReveal staggerChildren className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <BookCard
+            title={libraryAliveLife.title}
+            blurb={libraryBlurbs[libraryAliveLife.href]}
+            priceLabel={libraryAliveLife.price}
+            href={libraryAliveLife.href}
+            image={portrait(libraryAliveLife.image)}
+            className="lib-featured"
+          />
+        </SectionReveal>
+
         {/* Playbooks */}
         <SectionReveal>
           <ShelfLabel>Playbooks</ShelfLabel>
@@ -271,16 +286,6 @@ export default function LibraryPage() {
             href={libraryCfp.href}
             image={portrait(libraryCfp.image)}
             className="lib-featured"
-          />
-        </SectionReveal>
-        <SectionReveal className="flex flex-col gap-5">
-          <CollectionCard
-            title={libraryTrilogy.title}
-            blurb={libraryTrilogy.blurb}
-            price={libraryTrilogy.price}
-            savings={libraryTrilogy.savings}
-            href={libraryTrilogy.href}
-            members={libraryTrilogy.members}
           />
         </SectionReveal>
 
