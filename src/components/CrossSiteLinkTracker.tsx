@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { usePostHog } from 'posthog-js/react'
 import { isNoTrackPath } from '@/lib/no-track'
 import { umamiTrack } from '@/lib/umami'
+import { isAnalyticsOff } from '@/lib/visitor-choice'
 import { readFirstTouch, rememberFirstTouch } from '@/lib/client-attribution'
 
 // Hosts whose outbound clicks we record (Kingdom + the social/code surfaces we publish to).
@@ -73,7 +74,7 @@ export function CrossSiteLinkTracker() {
       try {
         posthog?.capture('cross_site_arrival', arrival)
         umamiTrack('cross_site_arrival', arrival)
-        sessionStorage.setItem('kingdom_attribution', JSON.stringify({ ...arrival, ts: Date.now() }))
+        if (!isAnalyticsOff()) sessionStorage.setItem('kingdom_attribution', JSON.stringify({ ...arrival, ts: Date.now() }))
       } catch {
         // analytics persistence must never break the page
       }
@@ -95,6 +96,8 @@ export function CrossSiteLinkTracker() {
   useEffect(() => {
     if (isNoTrackPath(pathname)) return
     function handler(e: MouseEvent) {
+      // said no to analytics: the link leaves as written, with no join key on it
+      if (isAnalyticsOff()) return
       const targetEl = e.target as HTMLElement | null
       const anchor = targetEl?.closest('a') as HTMLAnchorElement | null
       if (!anchor?.href) return
