@@ -156,7 +156,7 @@ export default async function BlogPostPage({
               className="text-parchment/85 mb-5 leading-relaxed"
               style={{ fontFamily: 'var(--font-body)' }}
             >
-              Something in you that wants to move? One Alive Thing is a free mini side quest, a finite adventure you choose inside the Infinite Game. Find it, name it and make it real in under an hour.
+              Something in you that wants to move? One Alive Thing is a free mini side quest, a finite adventure you choose inside the Infinite Game. Find it, name it and make it real in an hour.
             </p>
             <GoldButton href="https://www.sidequesthq.co/one-alive-thing" external>
               Start your One Alive Thing

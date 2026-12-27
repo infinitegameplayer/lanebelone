@@ -6,7 +6,14 @@ export const LANE_BIO = BIO_ONE_LINE
 export const LANE_BIO_THREE_LINES = BIO_THREE_LINES
 
 type InlinePara = string
-type LinkedPara = { before: string; linkLabel: string; linkHref: string; after: string }
+type LinkedPara = {
+  before: string
+  linkLabel: string
+  linkHref: string
+  after: string
+  // A second link in the same paragraph, with the text that follows it.
+  second?: { linkLabel: string; linkHref: string; after: string }
+}
 export type Para = InlinePara | LinkedPara
 
 export function isLinkedPara(p: Para): p is LinkedPara {
@@ -60,9 +67,14 @@ export const aboutStory: StorySection[] = [
       "My writing carries fresh ideas on joyful and sovereign living that move through me like an Alive current. Speaking engagements bring The Infinite Player into rooms where something real needs to open: play the player, design the board, find the game within the game, the inner game running under every outer one.",
       {
         before: 'At Side Quest HQ, I build ',
-        linkLabel: 'The Alive Business',
-        linkHref: 'https://www.sidequesthq.co/products/the-alive-business',
-        after: ', a $197 operating system for a business you already run. I also lead Side Quests, finite adventures you choose inside the Infinite Game, along with workshops and advisory containers for founders and creators who want to operate from a deeper, more alive place.',
+        linkLabel: 'The Alive Life',
+        linkHref: 'https://www.sidequesthq.co/products/the-alive-life',
+        after: ', a $147 guide to designing your life around what feels alive, and ',
+        second: {
+          linkLabel: 'The Alive Business',
+          linkHref: 'https://www.sidequesthq.co/products/the-alive-business',
+          after: ', a $197 operating system for a business you already run. I also lead Side Quests, finite adventures you choose inside the Infinite Game, along with workshops and advisory containers for founders and creators who want to operate from a deeper, more alive place.',
+        },
       },
       "The intention has always been the same: help people move in a more beautiful direction.",
     ],
@@ -98,7 +110,7 @@ export const speakingTopics: SpeakingTopic[] = [
   {
     title: 'Design the Board',
     subtitle: 'Authoring the environments, rules and rhythms your life and team run on',
-    body: 'Every game was designed by someone. This talk hands the room the pen: chosen rules, built environments, structures that hold what you value. Sovereign Worldbuilding for leaders ready to build their own.',
+    body: 'Every game was designed by someone. This talk hands the room the pen: chosen rules, built environments, structures that hold what you value. Sovereign Worldbuilding, the practice of designing the world you work and live inside, for leaders ready to build their own.',
   },
   {
     title: 'The Game Within the Game',
@@ -139,7 +151,7 @@ export const jsSections: StorySection[] = [
     heading: 'The Infinite Game',
     paras: [
       'There are two kinds of games. Finite games are played to win. Infinite games are played to keep the game going.',
-      'Life is an infinite game.',
+      'Life is the Infinite Game.',
       'And you get to choose how you play it.',
       "The words need, should and have to carry a binding quality. They narrow. They flatten what's actually a wide-open playing field into something that feels more like an obligation. Joyful Sovereignty releases that. By recognizing that you were always free to choose.",
       "You can play the Infinite Game with joy. With playful mischief. With laughter, with levity, with a smirk at the edge of a challenge. And finite games are the texture of the infinite one. Start something, let it have chapters, let it reach its natural conclusion. Quest it. A retreat in the mountains. A book. A creative sprint. These finite arcs are how you experiment with life. They have structure, rules and a clear game board. And when the game ends, you're still playing. The Infinite Game never stops.",
@@ -184,7 +196,7 @@ export const jsFaqs: FaqItem[] = [
   },
   {
     q: 'What is the Infinite Game?',
-    a: 'The Infinite Game is life played to keep playing, not to win. Finite arcs like projects, quests, retreats and creative sprints create structure and texture within the infinite whole. Challenges become worthy rivals, not enemies. Failures become growth obstacles, not permanent defeats. The Infinite Game never stops.',
+    a: 'The Infinite Game is life played to keep playing, not to win. Finite arcs like projects, quests, retreats and creative sprints create structure and texture within the infinite whole. Challenges become worthy rivals. Failures become growth obstacles. The Infinite Game never stops.',
   },
   {
     q: 'What are Playgrounds of Exploration?',
@@ -584,7 +596,7 @@ export const libraryFreeReading: LibraryBook[] = [
     href: 'https://www.sidequesthq.co/one-alive-thing',
     image: '/images/one-alive-thing-cover.png',
     blurb:
-      "A free mini side quest, a finite adventure you choose inside the Infinite Game. In under an hour you find what's alive in you, choose one small thing and make it real. You finish holding something that wasn't there when you sat down. Yours free.",
+      "A free mini side quest, a finite adventure you choose inside the Infinite Game. In an hour you find what's alive in you, choose one small thing and make it real. You finish holding something that wasn't there when you sat down. Yours free.",
   },
 ]
 
@@ -622,7 +634,7 @@ export const linkHub: LinkHubItem[] = [
   // treatment so the eye lands here first.
   {
     label: 'One Alive Thing',
-    sublabel: 'A free mini side quest. Make one real thing in under an hour',
+    sublabel: 'A free mini side quest. Make one real thing in an hour',
     href: 'https://www.sidequesthq.co/one-alive-thing',
     icon: 'spark',
     featured: true,
@@ -640,7 +652,14 @@ export const linkHub: LinkHubItem[] = [
     icon: 'mountain',
     pill: 'Peru 2027',
   },
-  // The flagship, King-placed near the top (2026-10-18).
+  // The flagship (King-ruled 2026-12-27), above its pair.
+  {
+    label: 'The Alive Life',
+    sublabel: 'A guide to designing your life around what feels alive · $147',
+    href: 'https://www.sidequesthq.co/products/the-alive-life',
+    icon: 'book',
+  },
+  // Its pair, for the business. King-placed near the top (2026-10-18).
   {
     label: 'The Alive Business',
     sublabel: 'The whole operating system for a business that stays yours · $197',

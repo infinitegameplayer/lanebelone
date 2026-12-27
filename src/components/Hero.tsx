@@ -56,7 +56,7 @@ export default function Hero() {
                 className="hero-line hero-line-2 text-lg md:text-xl leading-relaxed md:leading-7 max-w-md"
                 style={{ fontFamily: 'var(--font-body)', color: 'var(--color-text)' }}
               >
-                Exploring the Infinite Game. Writing, speaking and sharing breadcrumbs along the way.
+                I write about the Infinite Game, a life played for the joy of keeping it going. If you&rsquo;ve built something real and you&rsquo;re wondering what&rsquo;s next, start here.
               </p>
               <div className="hero-line hero-line-3 flex flex-wrap gap-4">
                 <Link href="/blog" className="btn-gold">

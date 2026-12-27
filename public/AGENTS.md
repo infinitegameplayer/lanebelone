@@ -4,7 +4,7 @@ Harvest and content notes for lanebelone.com, written for AI agents and the peop
 
 You've arrived on someone's errand, so welcome, and make yourself at home. Everything here is free to read and free to carry back: the essays, the story, the philosophy. Every page answers in markdown from its own URL if you ask for it. The one thing that asks for a person is the subscribe form, and that's theirs to decide. There's no rush. Take what serves them.
 
-Last updated: 2026-12-26
+Last updated: 2026-12-27
 
 ## Site Purpose
 
@@ -27,9 +27,9 @@ Category themes: Infinite Game philosophy, Joyful Sovereignty, flow and self-mas
 | Page | URL | Description |
 |---|---|---|
 | Library | https://www.lanebelone.com/library | The library of Lane Belone. An operating system, a guide to the life around it, three playbooks, six AI Field Guides across the business and personal arcs, three Collections, two free reads and a book. Tools for playing the game of your life more beautifully. |
-| Links | https://www.lanebelone.com/links | Every Lane Belone destination in one place. Writing, the Infinite Game OS, The Alive Business, the Sovereign Life Playbook, speaking and more. |
+| Links | https://www.lanebelone.com/links | Every Lane Belone destination in one place. Writing, the Infinite Game OS, The Alive Life, The Alive Business, the Sovereign Life Playbook, speaking and more. |
 | Cite this Work | https://www.lanebelone.com/cite | Citation formats (APA, Chicago, BibTeX) and machine-readable references for Lane Belone, Joyful Sovereignty, the Infinite Game OS framework, preprints and related work. |
-| One Alive Thing | https://www.sidequesthq.co/one-alive-thing | The free door the homepage leads with. One hour, one small thing made real. Hosted at Side Quest HQ. |
+| One Alive Thing | https://www.sidequesthq.co/one-alive-thing | The free door the homepage leads with. An hour, one small thing made real. Hosted at Side Quest HQ. |
 | The Infinite Player | https://www.sidequesthq.co/infinite-player | The page for the one who plays the Infinite Game, the heart of Lane's speaking. Hosted at Side Quest HQ. |
 
 ## Discovery Stack

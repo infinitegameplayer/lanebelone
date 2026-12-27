@@ -5,6 +5,11 @@
       "commit": "4a3130f8384378a74cf1e80e599147676b019707",
       "files": ["src/lib/page-data.ts"],
       "why": "The Alive Life joined the library data and the Playbook Trilogy left it. The home page and /library changed and keep the date through their own files. /speaking, /about, /joyful-sovereignty and /links read the same word for word on the deployments before and after (compared 2026-12-26)."
+    },
+    {
+      "commit": "8e8ad9aba12d94aac844f6b3391db3ece089217c",
+      "files": ["src/lib/identity.ts"],
+      "why": "The house weave named The Alive Life in the bio line. /cite and /blog import the module and read the same word for word against the live site (compared 2026-12-27). Every page the weave changed keeps the date through its own file or page-data.ts."
     }
   ]
 }
