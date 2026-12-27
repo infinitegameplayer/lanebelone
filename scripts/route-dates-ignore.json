@@ -1,4 +1,10 @@
 {
   "what": "Commits that touched a module a page imports without changing what any page in the sitemap shows. scripts/route-dates.mjs skips a commit for a route when every one of that route's files the commit touched is listed here for it, so the sitemap date stays the date of the page's last real change. A commit id is the full 40 characters. Add an entry only for a change no listed page renders, with its reason.",
-  "commits": []
+  "commits": [
+    {
+      "commit": "4a3130f8384378a74cf1e80e599147676b019707",
+      "files": ["src/lib/page-data.ts"],
+      "why": "The Alive Life joined the library data and the Playbook Trilogy left it. The home page and /library changed and keep the date through their own files. /speaking, /about, /joyful-sovereignty and /links read the same word for word on the deployments before and after (compared 2026-12-26)."
+    }
+  ]
 }
