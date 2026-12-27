@@ -108,7 +108,7 @@ export default function HomePage() {
               <span className="free-pill">{oat.priceLabel}</span>
               <div className="oat-title">{oat.title}</div>
               <p className="oat-sub">
-                The easiest door in, and a real one. In under an hour you find what&rsquo;s alive in you and make one small thing real. You finish holding something that wasn&rsquo;t there when you sat down, and the path keeps unfolding from there at your own pace.
+                The easiest door in, and a real one. In an hour you find what&rsquo;s alive in you and make one small thing real. You finish holding something that wasn&rsquo;t there when you sat down, and the path keeps unfolding from there at your own pace.
               </p>
               <span className="btn-gold" style={{ fontSize: '0.8125rem', padding: '0.6rem 1.3rem' }}>
                 Begin the side quest
@@ -610,7 +610,7 @@ export default function HomePage() {
                     About Lane
                   </h3>
                   <p style={{ fontFamily: 'var(--font-body)', fontSize: '0.95rem', lineHeight: 1.7, color: 'var(--color-text-muted)', margin: 0, maxWidth: '40em' }}>
-                    I&rsquo;m a writer on the Infinite Game, a former Green Beret and co-author of <em>Unleash Your Humble Alpha</em>. My work centers on the <a href="https://www.sidequesthq.co/infinite-player" className="underline underline-offset-4 transition-colors" style={{ color: 'rgba(232, 228, 240, 0.85)' }}>Infinite Player</a>, the player underneath every role. At Side Quest HQ I build <a href="https://www.sidequesthq.co/products/the-alive-business" className="underline underline-offset-4 transition-colors" style={{ color: 'rgba(232, 228, 240, 0.85)' }}>The Alive Business</a> and the playbooks, and at Infinite Game OS I keep an open library of the ideas beneath them.
+                    I&rsquo;m a writer on the Infinite Game, a former Green Beret and co-author of <em>Unleash Your Humble Alpha</em>. My work centers on the <a href="https://www.sidequesthq.co/infinite-player" className="underline underline-offset-4 transition-colors" style={{ color: 'rgba(232, 228, 240, 0.85)' }}>Infinite Player</a>, the player underneath every role. At Side Quest HQ I build <a href="https://www.sidequesthq.co/products/the-alive-life" className="underline underline-offset-4 transition-colors" style={{ color: 'rgba(232, 228, 240, 0.85)' }}>The Alive Life</a>, <a href="https://www.sidequesthq.co/products/the-alive-business" className="underline underline-offset-4 transition-colors" style={{ color: 'rgba(232, 228, 240, 0.85)' }}>The Alive Business</a> and the playbooks, and at Infinite Game OS I keep an open library of the ideas beneath them.
                   </p>
                 </div>
                 <Link href="/about" className="btn-ghost self-end md:self-center">

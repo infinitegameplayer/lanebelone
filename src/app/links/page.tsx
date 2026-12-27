@@ -5,7 +5,7 @@ import { linkHub, socialLinks } from '@/lib/page-data'
 
 export const metadata: Metadata = {
   title: 'Links',
-  description: "Every Lane Belone destination in one place. Explorer's Side Quests, The Alive Business, the writing, the Infinite Game OS and more.",
+  description: "Every Lane Belone destination in one place. Explorer's Side Quests, The Alive Life, The Alive Business, the writing, the Infinite Game OS and more.",
   alternates: {
     canonical: 'https://www.lanebelone.com/links',
     types: {
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     siteName: 'Lane Belone',
     locale: 'en_US',
     title: 'Links · Lane Belone',
-    description: "Every Lane Belone destination in one place. Explorer's Side Quests, The Alive Business, the writing, the Infinite Game OS and more.",
+    description: "Every Lane Belone destination in one place. Explorer's Side Quests, The Alive Life, The Alive Business, the writing, the Infinite Game OS and more.",
     url: 'https://www.lanebelone.com/links',
     images: ['https://www.lanebelone.com/opengraph-image'],
   },
