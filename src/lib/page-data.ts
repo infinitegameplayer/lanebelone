@@ -666,13 +666,13 @@ export const linkHub: LinkHubItem[] = [
     href: 'https://www.sidequesthq.co/products/the-alive-business',
     icon: 'book',
   },
-  // Rotating episode slot. Infinite Player Season visit 10 (2026-12-21) names
-  // The Alive Business, already featured above, so the slot points at the
-  // concept the piece turns on: a team of people and AI around your center.
+  // Rotating episode slot. Infinite Player Season visit 11 (2026-12-28) names
+  // One Alive Thing and The Alive Life, both already featured above, so the
+  // slot points at the concept the piece turns on: one question a week.
   {
-    label: 'AI-First vs AI-Complemented',
-    sublabel: 'Keep your creativity at the center and let AI amplify from there',
-    href: 'https://www.infinitegameos.io/concepts/ai-first-vs-ai-complemented',
+    label: 'The Contemplative Question Practice',
+    sublabel: 'One question, given a whole week to work on you',
+    href: 'https://www.infinitegameos.io/concepts/contemplative-question-practice',
     icon: 'compass',
   },
   {
