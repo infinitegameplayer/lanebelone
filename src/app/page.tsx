@@ -3,7 +3,6 @@ import Image from 'next/image'
 import Link from 'next/link'
 import SectionReveal from '@/components/SectionReveal'
 import InquiryForm from '@/components/InquiryForm'
-import CrisisLine from '@/components/CrisisLine'
 import Hero from '@/components/Hero'
 import { getAllPosts } from '@/lib/blog'
 import { localCover } from '@/lib/local-cover'
@@ -636,7 +635,6 @@ export default function HomePage() {
               <p style={{ fontFamily: 'var(--font-body)', fontSize: '0.92rem', lineHeight: 1.7, color: 'var(--color-text-muted)', marginBottom: '1.5rem' }}>
                 Whether it&rsquo;s about writing, speaking or something else entirely, reach out. I read every message.
               </p>
-              <CrisisLine />
               <InquiryForm
                 formName="lanebelone-contact"
                 placeholders={{
