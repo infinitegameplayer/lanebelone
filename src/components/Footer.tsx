@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
+import CopyrightYear from './CopyrightYear'
 
 const socials = [
   {
@@ -59,7 +60,7 @@ export default function Footer() {
             />
           </Link>
           <p className="text-xs text-parchment/30" style={{ fontFamily: 'var(--font-body)' }}>
-            &copy; 2026 Lane Belone
+            &copy; <CopyrightYear /> Lane Belone
           </p>
           <p className="text-xs text-parchment/30" style={{ fontFamily: 'var(--font-body)' }}>
             <span className="hidden md:inline" aria-hidden="true">·</span>{' '}

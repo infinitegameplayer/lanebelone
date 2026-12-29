@@ -33,6 +33,8 @@ const pageCsp = (hashes: string[]) =>
   buildCsp(hashSources([...new Set([...hashes, ...(cspHashes?.fallback ?? [])])]))
 
 const nextConfig: NextConfig = {
+  // The footer's year at build time (src/components/CopyrightYear.tsx).
+  env: { BUILD_YEAR: String(new Date().getFullYear()) },
   // Both CSP build passes share one build ID so their pages are byte-identical.
   // null keeps Next's own random ID for any other build.
   generateBuildId: async () => process.env.CSP_BUILD_ID ?? null,
