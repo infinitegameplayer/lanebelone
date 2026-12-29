@@ -3,11 +3,16 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
+import { usePhoneMenu } from '@/lib/phone-menu'
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const headerRef = useRef<HTMLElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
+  usePhoneMenu(menuOpen, headerRef, buttonRef, closeMenu)
   const pathname = usePathname()
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(href + '/')
@@ -20,6 +25,7 @@ export default function Nav() {
 
   return (
     <header
+      ref={headerRef}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled || menuOpen ? 'bg-[#081208]/95 backdrop-blur-xs border-b border-white/5' : 'bg-transparent'
       }`}
@@ -92,7 +98,10 @@ export default function Nav() {
         <button
           className="md:hidden flex flex-col gap-1.5"
           onClick={() => setMenuOpen(!menuOpen)}
+          ref={buttonRef}
           aria-label="Toggle menu"
+          aria-expanded={menuOpen}
+          aria-controls="phone-menu"
           style={{ minWidth: '44px', minHeight: '44px', justifyContent: 'center', alignItems: 'center' }}
         >
           <span className={`block w-6 h-px bg-parchment/80 transition-all duration-200 ${menuOpen ? 'rotate-45 translate-y-2' : ''}`} />
@@ -103,7 +112,7 @@ export default function Nav() {
 
       {/* Mobile menu */}
       {menuOpen && (
-        <div className="md:hidden border-t border-white/5 px-6 py-6 flex flex-col gap-5">
+        <div id="phone-menu" className="md:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-white/5 px-6 py-6 flex flex-col gap-5">
           {[
             { href: '/speaking', label: 'Speaking', external: false },
             { href: '/about', label: 'About', external: false },
