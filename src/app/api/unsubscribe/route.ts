@@ -1,20 +1,18 @@
 // Unsubscribe handler for the Personal newsletter welcome email and any
 // future transactional surface that needs a manual unsubscribe link.
 // Verifies the HMAC token, sets unsubscribed=true on the contact, and
-// clears the personal_subscriber tag from the Resend audience.
+// raises Resend's one unsubscribed flag, which stops every list.
 //
 // Acts only on a person's press of the page's button (Email Codex Section 12,
 // press-only.ts): an automatic request changes nothing. The press passes the
 // ordinary BotID check, which lets it through if BotID itself fails.
 
 import { NextRequest, NextResponse } from 'next/server'
-import { Resend } from 'resend'
 import { refuseBots } from '@/lib/bot-guard'
 import { refuseAutomatic } from '@/lib/press-only'
+import { leaveEverything } from '@/lib/resend-segments'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { verifyEmailToken } from '@/lib/unsubscribe-token'
-
-const AUDIENCE_NAME = 'Personal'
 
 export async function POST(req: NextRequest) {
   let body: { email?: string; token?: string; mode?: unknown }
@@ -56,31 +54,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Update failed' }, { status: 500 })
   }
 
-  // Best-effort Resend audience suppression. Do not block on failure.
-  try {
-    const resend = new Resend(process.env.RESEND_API_KEY)
-    const audienceId = process.env.RESEND_AUDIENCE_PERSONAL_ID || (await resolveAudienceIdByName(resend))
-    if (audienceId) {
-      await resend.contacts.update({
-        audienceId,
-        email,
-        unsubscribed: true,
-      })
-    }
-  } catch (err) {
-    const m = err instanceof Error ? err.message : 'Unknown error'
-    console.error('unsubscribe resend audience error:', m)
-  }
+  // Best-effort: it logs a failure and never blocks the answer.
+  await leaveEverything(email)
 
   return NextResponse.json({ ok: true })
-}
-
-async function resolveAudienceIdByName(resend: Resend): Promise<string | null> {
-  try {
-    const list = await resend.audiences.list()
-    const found = list.data?.data?.find((a) => a.name === AUDIENCE_NAME)
-    return found?.id ?? null
-  } catch {
-    return null
-  }
 }

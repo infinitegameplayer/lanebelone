@@ -4,13 +4,13 @@
 //
 // Routes every consent surface (inquiry-form checkbox, NewsletterForm submit,
 // future success-page button on lanebelone surfaces) through a single funnel:
-// Supabase tag application, Resend audience eager-add, welcome email from
+// Supabase tag application, Resend segment eager-add, welcome email from
 // howdy@lanebelone.com.
 
-import { Resend } from 'resend'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { newsletterWelcomeEmail, articleWelcomeEmail, welcomeBackEmail, listWelcomeBackEmail } from '@/lib/email/templates'
 import { leftThisListBefore } from '@/lib/list-return'
+import { addToSegment, hasLeftEverything, joinSegment } from '@/lib/resend-segments'
 import { sendEmail } from '@/lib/email/resend'
 import { signEmailToken, signExpiringToken } from '@/lib/unsubscribe-token'
 
@@ -52,29 +52,7 @@ async function sendWelcomeBack(email: string, firstName: string | undefined, dry
 }
 
 const TAG = 'personal_subscriber'
-const AUDIENCE_NAME = 'Personal'
-
-let cachedAudienceId: string | null = null
-
-async function resolveAudienceId(resend: Resend): Promise<string | null> {
-  if (cachedAudienceId) return cachedAudienceId
-  const overrideId = process.env.RESEND_AUDIENCE_PERSONAL_ID
-  if (overrideId) {
-    cachedAudienceId = overrideId
-    return cachedAudienceId
-  }
-  try {
-    const list = await resend.audiences.list()
-    const found = list.data?.data?.find((a) => a.name === AUDIENCE_NAME)
-    if (found?.id) {
-      cachedAudienceId = found.id
-      return cachedAudienceId
-    }
-  } catch (err) {
-    console.error('Resend audiences.list failed:', err instanceof Error ? err.message : err)
-  }
-  return null
-}
+const SEGMENT = { audienceName: 'Personal', audienceEnv: 'RESEND_AUDIENCE_PERSONAL_ID' }
 
 export async function applyNewsletterOptIn({
   email,
@@ -111,7 +89,8 @@ export async function applyNewsletterOptIn({
 
     if (existing) {
       const currentTags: string[] = Array.isArray(existing.tags) ? existing.tags : []
-      const isUnsub = existing.unsubscribed === true
+      // A leave made through a mail app or Resend's page is known only to Resend.
+      const isUnsub = existing.unsubscribed === true || (await hasLeftEverything(normalizedEmail)) === true
       alreadyTagged = currentTags.includes(TAG) && !isUnsub
       rejoin = currentTags.includes(TAG) && isUnsub
 
@@ -160,34 +139,8 @@ export async function applyNewsletterOptIn({
     return { status: 'error', error: m }
   }
 
-  if (!dryRun) {
-    try {
-      const resend = new Resend(process.env.RESEND_API_KEY)
-      const audienceId = await resolveAudienceId(resend)
-      if (audienceId) {
-        await resend.contacts.create({
-          audienceId,
-          email: normalizedEmail,
-          firstName: firstName ?? undefined,
-          lastName: lastName ?? undefined,
-          unsubscribed: false,
-        })
-        // create leaves an existing contact as it was, so a reader who left and
-        // rejoins stayed unsubscribed in Resend until the next reconcile
-        // (observed 2026-11-07). update clears it, as flipAudience does.
-        const { error: updateError } = await resend.contacts.update({ audienceId, email: normalizedEmail, unsubscribed: false })
-        // The SDK returns an API error rather than throwing it, so it is read here.
-        if (updateError) console.error('opt-in Resend unsuppress error:', updateError.message)
-      } else {
-        console.warn('newsletter opt-in: Resend audience id not resolved, skipping eager-add')
-      }
-    } catch (err) {
-      const m = err instanceof Error ? err.message : 'Unknown error'
-      if (!/already exists|409/i.test(m)) {
-        console.error('newsletter opt-in resend audience error:', m)
-      }
-    }
-  }
+  // Only a proven press takes down a leave (src/lib/resend-segments.ts).
+  if (!dryRun) await (verified ? joinSegment : addToSegment)(SEGMENT, { email: normalizedEmail, firstName, lastName })
 
   if (!dryRun) {
     try {
@@ -218,35 +171,13 @@ export async function applyNewsletterOptIn({
 
 // ─── Articles List Opt-In ───────────────────────────────────────────
 //
-// Parallel to applyNewsletterOptIn but for the Articles Resend audience.
+// Parallel to applyNewsletterOptIn but for the Articles Resend segment.
 // Tags the contact as article_subscriber, adds them to the Articles
-// audience (inheriting first/last name from existing contact when the
+// segment (inheriting first/last name from existing contact when the
 // caller did not supply them), and sends the articleWelcomeEmail.
 
 const ARTICLE_TAG = 'article_subscriber'
-const ARTICLE_AUDIENCE_NAME = 'Articles'
-
-let cachedArticleAudienceId: string | null = null
-
-async function resolveArticleAudienceId(resend: Resend): Promise<string | null> {
-  if (cachedArticleAudienceId) return cachedArticleAudienceId
-  const overrideId = process.env.RESEND_AUDIENCE_ARTICLES_ID
-  if (overrideId) {
-    cachedArticleAudienceId = overrideId
-    return cachedArticleAudienceId
-  }
-  try {
-    const list = await resend.audiences.list()
-    const found = list.data?.data?.find((a) => a.name === ARTICLE_AUDIENCE_NAME)
-    if (found?.id) {
-      cachedArticleAudienceId = found.id
-      return cachedArticleAudienceId
-    }
-  } catch (err) {
-    console.error('Resend audiences.list failed (articles):', err instanceof Error ? err.message : err)
-  }
-  return null
-}
+const ARTICLE_SEGMENT = { audienceName: 'Articles', audienceEnv: 'RESEND_AUDIENCE_ARTICLES_ID' }
 
 export async function applyArticleOptIn({
   email,
@@ -289,7 +220,8 @@ export async function applyArticleOptIn({
       resolvedLastName = lastName ?? existing.last_name ?? undefined
 
       const currentTags: string[] = Array.isArray(existing.tags) ? existing.tags : []
-      const isUnsub = existing.unsubscribed === true
+      // A leave made through a mail app or Resend's page is known only to Resend.
+      const isUnsub = existing.unsubscribed === true || (await hasLeftEverything(normalizedEmail)) === true
       alreadyTagged = currentTags.includes(ARTICLE_TAG) && !isUnsub
       rejoin = currentTags.includes(ARTICLE_TAG) && isUnsub
 
@@ -333,34 +265,8 @@ export async function applyArticleOptIn({
     return { status: 'error', error: m }
   }
 
-  if (!dryRun) {
-    try {
-      const resend = new Resend(process.env.RESEND_API_KEY)
-      const audienceId = await resolveArticleAudienceId(resend)
-      if (audienceId) {
-        await resend.contacts.create({
-          audienceId,
-          email: normalizedEmail,
-          firstName: resolvedFirstName ?? undefined,
-          lastName: resolvedLastName ?? undefined,
-          unsubscribed: false,
-        })
-        // create leaves an existing contact as it was, so a reader who left and
-        // rejoins stayed unsubscribed in Resend until the next reconcile
-        // (observed 2026-11-07). update clears it, as flipAudience does.
-        const { error: updateError } = await resend.contacts.update({ audienceId, email: normalizedEmail, unsubscribed: false })
-        // The SDK returns an API error rather than throwing it, so it is read here.
-        if (updateError) console.error('opt-in Resend unsuppress error:', updateError.message)
-      } else {
-        console.warn('article opt-in: Resend audience id not resolved, skipping eager-add')
-      }
-    } catch (err) {
-      const m = err instanceof Error ? err.message : 'Unknown error'
-      if (!/already exists|409/i.test(m)) {
-        console.error('article opt-in resend audience error:', m)
-      }
-    }
-  }
+  // Only a proven press takes down a leave (src/lib/resend-segments.ts).
+  if (!dryRun) await (verified ? joinSegment : addToSegment)(ARTICLE_SEGMENT, { email: normalizedEmail, firstName: resolvedFirstName, lastName: resolvedLastName })
 
   if (!dryRun) {
     try {
