@@ -9,6 +9,7 @@
 
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { newsletterWelcomeEmail, articleWelcomeEmail, welcomeBackEmail, listWelcomeBackEmail } from '@/lib/email/templates'
+import { otherLists, tagsAfterJoin } from '@/lib/email-lists'
 import { leftThisListBefore } from '@/lib/list-return'
 import { addToSegment, hasLeftEverything, joinSegment } from '@/lib/resend-segments'
 import { sendEmail } from '@/lib/email/resend'
@@ -78,6 +79,7 @@ export async function applyNewsletterOptIn({
   let rejoin = false
   let alreadyTagged = false
   let returning = false
+  let leftAll = false
   let welcomeName = firstName
   try {
     const { data: existing, error: selectErr } = await supabase
@@ -104,7 +106,8 @@ export async function applyNewsletterOptIn({
       returning = await leftThisListBefore(supabase, normalizedEmail, 'personal')
       welcomeName = firstName ?? existing.first_name ?? undefined
 
-      const mergedTags = currentTags.includes(TAG) ? currentTags : [...currentTags, TAG]
+      leftAll = isUnsub
+      const mergedTags = tagsAfterJoin(currentTags, TAG, isUnsub)
       const updates: Record<string, unknown> = {
         tags: mergedTags,
         unsubscribed: false,
@@ -140,7 +143,11 @@ export async function applyNewsletterOptIn({
   }
 
   // Only a proven press takes down a leave (src/lib/resend-segments.ts).
-  if (!dryRun) await (verified ? joinSegment : addToSegment)(SEGMENT, { email: normalizedEmail, firstName, lastName })
+  if (!dryRun) {
+    const person = { email: normalizedEmail, firstName, lastName }
+    if (verified) await joinSegment(SEGMENT, person, leftAll ? otherLists(TAG) : [])
+    else await addToSegment(SEGMENT, person)
+  }
 
   if (!dryRun) {
     try {
@@ -203,6 +210,7 @@ export async function applyArticleOptIn({
   let rejoin = false
   let alreadyTagged = false
   let returning = false
+  let leftAll = false
   let resolvedFirstName: string | undefined = firstName
   let resolvedLastName: string | undefined = lastName
 
@@ -234,7 +242,8 @@ export async function applyArticleOptIn({
       }
       returning = await leftThisListBefore(supabase, normalizedEmail, 'articles')
 
-      const mergedTags = currentTags.includes(ARTICLE_TAG) ? currentTags : [...currentTags, ARTICLE_TAG]
+      leftAll = isUnsub
+      const mergedTags = tagsAfterJoin(currentTags, ARTICLE_TAG, isUnsub)
       const updates: Record<string, unknown> = {
         tags: mergedTags,
         unsubscribed: false,
@@ -266,7 +275,11 @@ export async function applyArticleOptIn({
   }
 
   // Only a proven press takes down a leave (src/lib/resend-segments.ts).
-  if (!dryRun) await (verified ? joinSegment : addToSegment)(ARTICLE_SEGMENT, { email: normalizedEmail, firstName: resolvedFirstName, lastName: resolvedLastName })
+  if (!dryRun) {
+    const person = { email: normalizedEmail, firstName: resolvedFirstName, lastName: resolvedLastName }
+    if (verified) await joinSegment(ARTICLE_SEGMENT, person, leftAll ? otherLists(ARTICLE_TAG) : [])
+    else await addToSegment(ARTICLE_SEGMENT, person)
+  }
 
   if (!dryRun) {
     try {
