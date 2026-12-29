@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { submitSignup, thanksFor } from '@/lib/form-signup'
 import { markSubscribed } from '@/lib/bottom-bar'
 import { umamiTrack } from '@/lib/umami'
@@ -50,6 +50,7 @@ export default function ArticlesSubscribeForm() {
   const [email, setEmail] = useState('')
   const [website, setWebsite] = useState('')
   const [openedAt] = useState(() => Date.now())
+  const uid = useId()
   const [status, setStatus] = useState<'idle' | 'submitting' | 'submitted' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState('')
   const [listStatus, setListStatus] = useState<string | undefined>(undefined)
@@ -86,9 +87,12 @@ export default function ArticlesSubscribeForm() {
     setErrorMessage('')
 
     try {
-      setListStatus(await submitSignup(ARTICLES_LIST, email, website, openedAt))
-      markSubscribed(window.localStorage, ARTICLES_LIST)
-      umamiTrack('article_signup', { path: window.location.pathname })
+      const landed = await submitSignup(ARTICLES_LIST, email, website, openedAt)
+      setListStatus(landed)
+      if (landed !== 'held') {
+        markSubscribed(window.localStorage, ARTICLES_LIST)
+        umamiTrack('article_signup', { path: window.location.pathname })
+      }
       setStatus('submitted')
     } catch (err) {
       const m = err instanceof Error ? err.message : 'Unknown error'
@@ -132,7 +136,10 @@ export default function ArticlesSubscribeForm() {
         The whole essay, straight to your inbox. Plus a breadcrumb at the end.
       </p>
       <form onSubmit={handleSubmit} noValidate>
+        <label className="sr-only" htmlFor={`${uid}-email`}>Your email</label>
         <input
+          id={`${uid}-email`}
+          aria-describedby={status === 'error' ? `${uid}-error` : undefined}
           className="kingdom-articles-input"
           type="email"
           required
@@ -157,7 +164,7 @@ export default function ArticlesSubscribeForm() {
           name="website"
         />
         {status === 'error' && errorMessage && (
-          <div style={{ color: 'rgba(220,80,80,0.85)', fontSize: '0.85rem', marginBottom: '0.75rem' }}>
+          <div id={`${uid}-error`} role="alert" style={{ color: 'rgba(220,80,80,0.85)', fontSize: '0.85rem', marginBottom: '0.75rem' }}>
             {errorMessage}
           </div>
         )}

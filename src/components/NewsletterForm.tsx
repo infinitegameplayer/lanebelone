@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
+import { HELD_MESSAGE } from '@/lib/form-screen'
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
@@ -47,7 +48,8 @@ export default function NewsletterForm() {
   const [email, setEmail] = useState('')
   const [website, setWebsite] = useState('')
   const [openedAt] = useState(() => Date.now())
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'submitted' | 'error'>('idle')
+  const uid = useId()
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'submitted' | 'held' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState('')
 
   useEffect(() => {
@@ -92,11 +94,17 @@ export default function NewsletterForm() {
           email: email.trim(),
           honeypot: website,
           openedAt,
+          sentAt: Date.now(),
         }),
       })
       if (!res.ok) {
         const body = await res.json().catch(() => ({}))
         throw new Error(body?.error || `Submission failed (${res.status})`)
+      }
+      const result = await res.json().catch(() => ({}))
+      if (result?.status === 'held') {
+        setStatus('held')
+        return
       }
       setStatus('submitted')
     } catch (err) {
@@ -104,6 +112,14 @@ export default function NewsletterForm() {
       setErrorMessage(m)
       setStatus('error')
     }
+  }
+
+  if (status === 'held') {
+    return (
+      <div role="status" style={{ color: '#f5d88a', fontSize: '0.95rem', lineHeight: 1.6, padding: '1rem 0' }}>
+        {HELD_MESSAGE}
+      </div>
+    )
   }
 
   if (status === 'submitted') {
@@ -117,7 +133,9 @@ export default function NewsletterForm() {
   return (
     <form onSubmit={handleSubmit} noValidate>
       <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
+        <label className="sr-only" htmlFor={`${uid}-first`}>First name</label>
         <input
+          id={`${uid}-first`}
           className="kingdom-form-input"
           type="text"
           autoComplete="given-name"
@@ -126,7 +144,9 @@ export default function NewsletterForm() {
           onChange={(e) => setFirstName(e.target.value)}
           style={{ ...inputStyle, flex: '1 1 0' }}
         />
+        <label className="sr-only" htmlFor={`${uid}-last`}>Last name</label>
         <input
+          id={`${uid}-last`}
           className="kingdom-form-input"
           type="text"
           autoComplete="family-name"
@@ -136,7 +156,10 @@ export default function NewsletterForm() {
           style={{ ...inputStyle, flex: '1 1 0' }}
         />
       </div>
+      <label className="sr-only" htmlFor={`${uid}-email`}>Email</label>
       <input
+        id={`${uid}-email`}
+        aria-describedby={status === 'error' ? `${uid}-error` : undefined}
         className="kingdom-form-input"
         type="email"
         required
@@ -161,7 +184,7 @@ export default function NewsletterForm() {
         name="website"
       />
       {status === 'error' && errorMessage && (
-        <div style={{ color: 'rgba(220,80,80,0.85)', fontSize: '0.85rem', marginBottom: '0.75rem' }}>
+        <div id={`${uid}-error`} role="alert" style={{ color: 'rgba(220,80,80,0.85)', fontSize: '0.85rem', marginBottom: '0.75rem' }}>
           {errorMessage}
         </div>
       )}

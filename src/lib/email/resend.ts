@@ -1,5 +1,6 @@
 import { Resend } from 'resend'
 import { signExpiringToken } from '@/lib/unsubscribe-token'
+import { leaveHeaders, type LeaveScope } from '@/lib/one-click'
 
 const getResend = () => new Resend(process.env.RESEND_API_KEY)
 
@@ -22,9 +23,12 @@ interface SendEmailOptions {
   // Overrides the default replyTo. Used by the owner-notification send so a
   // reply from the brand inbox reaches the form submitter directly.
   replyTo?: string
+  // The list this email belongs to. Adds the two headers behind the mail app's
+  // own unsubscribe button (one-click.ts). Left out of a reply to one person.
+  leave?: LeaveScope
 }
 
-export async function sendEmail({ to, subject, html, previewText, unsubscribeUrl, replyTo }: SendEmailOptions) {
+export async function sendEmail({ to, subject, html, previewText, unsubscribeUrl, replyTo, leave }: SendEmailOptions) {
   const resend = getResend()
   // Every transactional send carries a per-recipient preference link. The
   // expiring token (30-day default) means a forwarded link stops working after
@@ -39,6 +43,7 @@ export async function sendEmail({ to, subject, html, previewText, unsubscribeUrl
     to,
     subject,
     html: fullHtml,
+    ...(leave ? { headers: leaveHeaders(SITE_URL, to, leave) } : {}),
   })
 
   if (error) {
