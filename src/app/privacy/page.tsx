@@ -57,7 +57,7 @@ export default function PrivacyPage() {
               This site uses Umami and PostHog to understand how people find and use it: pages viewed, clicks and, in PostHog, recordings of how a page is used, with everything typed into a form masked. PostHog keeps an identifier in your browser. Umami sets no cookies. The site also keeps a short note in your browser of how you first arrived (a link&apos;s campaign tags and the site that sent you) for up to a year, and passes it along when you follow a link to sidequesthq.co or infinitegameos.io. Neither tool runs on the email preferences page. We do not sell or share analytics data with third parties.
             </p>
             <p className="mt-3">
-              Our server also keeps a short record of each page request: the page, the time, the kind of software that asked for it (a browser, a search engine or an AI agent), the browser family, the site that linked to it, the country and a marker that changes every day. The same marker is used on lanebelone.com, sidequesthq.co and infinitegameos.io, so a path between the three sites can be counted within a day. The record holds no name or email, but if your email is linked to your analytics activity, the two could be matched by the time of a visit. Your IP address is never stored.
+              Our server also keeps a short record of each page request: the page, the time, the kind of software that asked for it (a browser, a search engine or an AI agent), the browser family, the site that linked to it, the country and a marker that changes every day. The same marker is used on lanebelone.com, sidequesthq.co and infinitegameos.io, so a path between the three sites can be counted within a day. The record holds no name or email, but if your email is linked to your analytics activity, the two could be matched by the time of a visit. Our own database keeps no IP address. In its place we keep a marker that changes every day.
             </p>
           </div>
 
@@ -79,7 +79,16 @@ export default function PrivacyPage() {
               Contact form data
             </h2>
             <p>
-              Inquiry form submissions are stored securely in our own database and used solely to manage our communication with you. We do not pass your information to third-party marketing platforms.
+              Inquiry form submissions are stored in our own database and used to manage our communication with you. If you tick the box to keep in touch, your email also joins that list. A message that looks automated is marked as possible spam. A person reads it before anything is sent.
+            </p>
+          </div>
+
+          <div>
+            <h2 className="text-xl text-parchment/90 mb-3" style={{ fontFamily: 'var(--font-display)' }}>
+              Who handles it for us
+            </h2>
+            <p>
+              A few companies handle information for us so the site can work. Vercel hosts the site, and its bot check reads details of your browser when you send a form, to tell a person from a script. Supabase hosts our database. Resend sends our emails and keeps your name and email address if you join a list. Umami and PostHog provide the analytics described above. Each of them can see your IP address when your browser reaches it.
             </p>
           </div>
 
