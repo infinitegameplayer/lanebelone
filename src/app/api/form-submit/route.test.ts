@@ -16,10 +16,12 @@ const { applyArticleOptInMock, applyNewsletterOptInMock } = vi.hoisted(() => ({
 // `contactUnsubscribed` sets whether the found contact once opted out.
 let contactUnsubscribed = false
 let inserts = 0
+let lastInsert: { fields: Record<string, unknown> } | undefined
 const supabaseStub = {
   from: () => ({
-    insert: async () => {
+    insert: async (row: { fields: Record<string, unknown> }) => {
       inserts++
+      lastInsert = row
       return { error: null }
     },
     select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { id: 1, tags: [], first_name: null, last_name: null, unsubscribed: contactUnsubscribed }, error: null }) }) }),
@@ -48,7 +50,7 @@ function articlesRequest() {
   return new NextRequest('https://www.lanebelone.com/api/form-submit', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', origin: 'https://www.lanebelone.com' },
-    body: JSON.stringify({ formName: 'lanebelone-articles', email: 'reader@example.com', honeypot: '', openedAt: Date.now() - 5000 }),
+    body: JSON.stringify({ formName: 'lanebelone-articles', email: 'reader@example.com', honeypot: '', openedAt: Date.now() - 5000, sentAt: Date.now() }),
   })
 }
 
@@ -86,7 +88,7 @@ describe('an email that is not an address is refused at the door', () => {
     return new NextRequest('https://www.lanebelone.com/api/form-submit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', origin: 'https://www.lanebelone.com' },
-      body: JSON.stringify({ formName, email, message: 'hello', honeypot: '', openedAt: Date.now() - 5000 }),
+      body: JSON.stringify({ formName, email, message: 'hello', honeypot: '', openedAt: Date.now() - 5000, sentAt: Date.now() }),
     })
   }
 
@@ -109,6 +111,44 @@ describe('an email that is not an address is refused at the door', () => {
   })
 })
 
+// A suspected post is held for a person, never dropped (King-ruled 2026-12-29).
+describe('a post that looks automated', () => {
+  const send = async (extra: Record<string, unknown>) => {
+    const { sendEmail } = await import('@/lib/email/resend')
+    vi.mocked(sendEmail).mockClear()
+    inserts = 0
+    const res = await POST(new NextRequest('https://www.lanebelone.com/api/form-submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', origin: 'https://www.lanebelone.com' },
+      body: JSON.stringify({ formName: 'lanebelone-newsletter', email: 'reader@example.com', openedAt: Date.now() - 5000, sentAt: Date.now(), ...extra }),
+    }))
+    return { res, mails: vi.mocked(sendEmail).mock.calls.map((c) => c[0]) }
+  }
+
+  it.each([
+    ['a filled trap', { honeypot: 'https://x.example' }],
+    ['no send time', { sentAt: undefined }],
+    ['a clock that ran backwards', { openedAt: Date.now() + 60_000 }],
+  ])('%s: saved, shown to Lane marked, nothing sent to the reader', async (_name, extra) => {
+    const { res, mails } = await send(extra)
+    expect(await res.json()).toEqual({ ok: true, status: 'held' })
+    expect(inserts).toBe(1)
+    expect(lastInsert?.fields.possibleSpam).toBeTruthy()
+    expect(lastInsert?.fields.askedFor).toContain('Personal notes')
+    expect(applyNewsletterOptInMock).not.toHaveBeenCalled()
+    expect(mails).toHaveLength(1)
+    expect(mails[0].to).not.toBe('reader@example.com')
+    expect(mails[0].subject).toMatch(/^\[Possible spam\]/)
+  })
+
+  it('a fast send is asked to try again and nothing is written', async () => {
+    const { res, mails } = await send({ openedAt: Date.now() })
+    expect(res.status).toBe(422)
+    expect(inserts).toBe(0)
+    expect(mails).toHaveLength(0)
+  })
+})
+
 // The origin check compared with startsWith, so a host that begins with the
 // site's address passed it, the same shape sidequesthq fixed in #269
 // (Security Posture Ledger, 2026-11-18). The site is matched exactly, by the
@@ -118,7 +158,7 @@ describe('the origin check matches the site exactly', () => {
     return new NextRequest('https://www.lanebelone.com/api/form-submit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...headers },
-      body: JSON.stringify({ formName: 'lanebelone-newsletter', email: 'reader@example.com', honeypot: '', openedAt: Date.now() - 5000 }),
+      body: JSON.stringify({ formName: 'lanebelone-newsletter', email: 'reader@example.com', honeypot: '', openedAt: Date.now() - 5000, sentAt: Date.now() }),
     })
   }
 

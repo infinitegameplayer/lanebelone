@@ -3,6 +3,7 @@ import { refuseBots } from '@/lib/bot-guard'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { lookupNativeFormConfig } from '@/lib/form-config'
 import { sendEmail } from '@/lib/email/resend'
+import { screenPost, TOO_QUICK_MESSAGE, TOO_QUICK_STATUS } from '@/lib/form-screen'
 import { applyNewsletterOptIn, applyArticleOptIn } from '@/lib/newsletter'
 import {
   cleanName,
@@ -37,10 +38,11 @@ type SubmitBody = {
   // newsletterOptIn: 'explicit-checkbox'.
   newsletterConsent?: boolean
   honeypot?: string
+  // Both from the visitor's clock (form-screen.ts).
   openedAt?: number
+  sentAt?: number
 }
 
-const MIN_FILL_MS = 1500
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export async function POST(req: NextRequest) {
@@ -77,12 +79,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Origin not allowed' }, { status: 403 })
   }
 
-  if (body.honeypot && body.honeypot.trim().length > 0) {
-    return NextResponse.json({ ok: true })
+  // A post that looks automated is held for a person, never dropped (form-screen.ts).
+  const screening = screenPost(body)
+  if (screening.verdict === 'drop') return NextResponse.json({ ok: true })
+  if (screening.verdict === 'too-quick') {
+    return NextResponse.json({ error: TOO_QUICK_MESSAGE }, { status: TOO_QUICK_STATUS })
   }
-  if (typeof body.openedAt === 'number' && Date.now() - body.openedAt < MIN_FILL_MS) {
-    return NextResponse.json({ ok: true })
-  }
+  const heldBecause = screening.verdict === 'held' ? screening.why : undefined
 
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : undefined
   // An address Resend cannot send to is refused here, as on sidequesthq (#214).
@@ -96,22 +99,46 @@ export async function POST(req: NextRequest) {
 
   const supabase = getSupabaseAdmin()
 
+  // What a held post asked for, so Lane can do it by hand.
+  const wantsList =
+    config.newsletterOptIn === 'implicit' ||
+    (config.newsletterOptIn === 'explicit-checkbox' && body.newsletterConsent === true)
+  const askedFor = [
+    wantsList ? `to join ${config.list === 'article' ? 'Articles' : 'Personal notes'}` : '',
+    autoResponseForFormName(body.formName, firstName) ? 'the automatic reply' : '',
+  ].filter(Boolean).join(', ') || 'nothing beyond the message'
+
+  let saved = false
   try {
     const auditFields: Record<string, unknown> = {}
     if (firstName) auditFields.firstName = firstName
     if (lastName) auditFields.lastName = lastName
     if (email) auditFields.email = email
     if (message) auditFields.message = message
-    await supabase.from('form_submissions').insert({
+    if (heldBecause) {
+      auditFields.possibleSpam = heldBecause
+      auditFields.askedFor = askedFor
+    }
+    const { error } = await supabase.from('form_submissions').insert({
       contact_email: email ?? null,
       form_id: body.formName,
       form_name: body.formName,
       fields: auditFields,
       processed: false,
     })
+    if (error) throw new Error(error.message)
+    saved = true
   } catch (err) {
     const m = err instanceof Error ? err.message : 'Unknown error'
     console.error('form_submissions insert error:', m)
+  }
+
+  // Held: Lane sees it, nothing goes to the address and no list is joined. The
+  // page says it reached us only when it did.
+  if (heldBecause) {
+    const told = await sendOwnerNotification(body.formName, { firstName, lastName, email, message, heldBecause, askedFor })
+    if (!saved && !told) return NextResponse.json({ error: 'That did not go through. Please try again in a moment.' }, { status: 500 })
+    return NextResponse.json({ ok: true, status: 'held' })
   }
 
   // Owner notification. Fires for inquiry forms (those carrying a contactTag)
@@ -188,9 +215,6 @@ export async function POST(req: NextRequest) {
   // confirmation email lands first and the welcome email lands second.
   // The helper owns the personal_subscriber tag, the Resend audience
   // add and the welcome email.
-  const shouldOptIn =
-    config.newsletterOptIn === 'implicit' ||
-    (config.newsletterOptIn === 'explicit-checkbox' && body.newsletterConsent === true)
   // The articles opt-in names what happened (subscribed, already-subscribed and
   // so on). It goes back to the page so the thank-you never promises a welcome
   // that is not coming.
@@ -198,7 +222,7 @@ export async function POST(req: NextRequest) {
   // A reader who once opted out still reaches the articles opt-in: it sends
   // the welcome-back note ("Want back in?") and re-adds nobody until they
   // choose in it (King-ruled 2026-10-25). The Personal list keeps its skip.
-  if (shouldOptIn && (!unsubscribed || config.list === 'article')) {
+  if (wantsList && (!unsubscribed || config.list === 'article')) {
     try {
       if (config.list === 'article') {
         const result = await applyArticleOptIn({
@@ -243,27 +267,33 @@ function escapeHtml(value: string) {
 // independent of the submitter auto-response and never blocks the response.
 async function sendOwnerNotification(
   formName: string,
-  fields: { firstName?: string; lastName?: string; email?: string; message?: string }
-) {
+  fields: { firstName?: string; lastName?: string; email?: string; message?: string; heldBecause?: string; askedFor?: string }
+): Promise<boolean> {
   try {
     const name = [fields.firstName, fields.lastName].filter(Boolean).join(' ') || 'Not provided'
     const detail = [
       `<strong>Form:</strong> ${escapeHtml(formName)}`,
       `<strong>Name:</strong> ${escapeHtml(name)}`,
       `<strong>Email:</strong> ${escapeHtml(fields.email || 'Not provided')}`,
+      ...(fields.heldBecause ? [`<strong>Asked for:</strong> ${escapeHtml(fields.askedFor ?? '')}`] : []),
     ].join('<br>')
+    const lead = fields.heldBecause
+      ? `This one may be spam: ${fields.heldBecause}. It is saved. Nothing was sent to the address and no list was joined, so anything it asked for is yours to do by hand.`
+      : 'A new inquiry just came in through lanebelone.com.'
     const messageBlock = fields.message
       ? `<p style="margin-top:16px"><strong>Message:</strong></p><p>${escapeHtml(fields.message)}</p>`
       : '<p style="margin-top:16px">No message was included.</p>'
     await sendEmail({
       to: OWNER_NOTIFY_TO,
       replyTo: fields.email,
-      subject: `New lanebelone.com inquiry: ${formName}`,
+      subject: `${fields.heldBecause ? '[Possible spam] ' : ''}New lanebelone.com inquiry: ${formName}`,
       previewText: `${fields.firstName || 'Someone'} submitted ${formName}.`,
-      html: `<p>A new inquiry just came in through lanebelone.com.</p><p>${detail}</p>${messageBlock}<p style="margin-top:16px">Reply to this email to respond to them directly.</p>`,
+      html: `<p>${lead}</p><p>${detail}</p>${messageBlock}<p style="margin-top:16px">Reply to this email to respond to them directly.</p>`,
     })
+    return true
   } catch (err) {
     const m = err instanceof Error ? err.message : 'Unknown error'
     console.error('owner notification send error:', m)
+    return false
   }
 }

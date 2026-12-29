@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { nextBarState, isDismissed, dismiss, isSubscribed, markSubscribed } from '@/lib/bottom-bar'
 import { submitSignup, thanksFor } from '@/lib/form-signup'
 import { umamiTrack } from '@/lib/umami'
@@ -57,6 +57,7 @@ export default function MobileBottomBar({ kind, formName, triggerId, triggerRati
   const [email, setEmail] = useState('')
   const [website, setWebsite] = useState('')
   const [openedAt] = useState(() => Date.now())
+  const lineId = useId()
   const [status, setStatus] = useState<'idle' | 'submitting' | 'submitted' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState('')
   const [listStatus, setListStatus] = useState<string | undefined>(undefined)
@@ -151,9 +152,12 @@ export default function MobileBottomBar({ kind, formName, triggerId, triggerRati
     setStatus('submitting')
     setErrorMessage('')
     try {
-      setListStatus(await submitSignup(formName, email, website, openedAt))
-      markSubscribed(window.localStorage, formName)
-      umamiTrack('bottom_bar_signup', { kind, path: window.location.pathname, layout: layoutNow() })
+      const landed = await submitSignup(formName, email, website, openedAt)
+      setListStatus(landed)
+      if (landed !== 'held') {
+        markSubscribed(window.localStorage, formName)
+        umamiTrack('bottom_bar_signup', { kind, path: window.location.pathname, layout: layoutNow() })
+      }
       setStatus('submitted')
       focusedRef.current = false
       window.setTimeout(leave, 2600)
@@ -184,7 +188,7 @@ export default function MobileBottomBar({ kind, formName, triggerId, triggerRati
         <div className="kbar-thanks">{thanksFor(listStatus)}</div>
       ) : (
         <>
-          <div className="kbar-line" style={status === 'error' ? { color: 'rgba(220, 120, 100, 0.95)' } : undefined}>
+          <div id={lineId} className="kbar-line" role={status === 'error' ? 'alert' : undefined} style={status === 'error' ? { color: 'rgba(220, 120, 100, 0.95)', whiteSpace: 'normal' } : undefined}>
             {status === 'error' && errorMessage ? errorMessage : line}
           </div>
           <form onSubmit={onSubmit} noValidate className="kbar-form">
@@ -193,6 +197,7 @@ export default function MobileBottomBar({ kind, formName, triggerId, triggerRati
               required
               autoComplete="email"
               aria-label="Email"
+              aria-describedby={status === 'error' ? lineId : undefined}
               placeholder={placeholder}
               value={email}
               onChange={(e) => setEmail(e.target.value)}

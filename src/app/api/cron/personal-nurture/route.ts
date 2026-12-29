@@ -80,6 +80,7 @@ export async function GET(req: NextRequest) {
           html: template.html,
           previewText: template.previewText,
           unsubscribeUrl: unsubUrl,
+          leave: 'personal',
         })
         results.push({ email: SOFT_TEST_RECIPIENT, stage, status: 'sent' })
       } catch (err) {
@@ -127,6 +128,7 @@ export async function GET(req: NextRequest) {
         html: template.html,
         previewText: template.previewText,
         unsubscribeUrl: unsubUrl,
+        leave: 'personal',
       })
 
       await advanceStage(c.email, nextStage.stage)

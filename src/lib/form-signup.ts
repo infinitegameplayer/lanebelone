@@ -2,7 +2,10 @@
 // bottom bar so both post the same payload to the same BotID-guarded route.
 // Throws with the route's own message when the sign-up does not land. Returns
 // the list's status when the route names one ('already-subscribed' means no
-// welcome is coming, because the reader is already on the list).
+// welcome is coming, because the reader is already on the list; 'held' means a
+// person looks before anything is sent).
+
+import { HELD_MESSAGE } from '@/lib/form-screen'
 
 // What an articles reader is told depends on what the list did, so no line
 // promises an email that is not coming. The bar and the end-of-article form
@@ -14,6 +17,7 @@ export const ARTICLES_THANKS = {
 }
 
 export function thanksFor(listStatus: string | undefined): string {
+  if (listStatus === 'held') return HELD_MESSAGE
   if (listStatus === 'already-subscribed') return ARTICLES_THANKS.already
   if (listStatus === 'rejoin-confirm-sent') return ARTICLES_THANKS.rejoin
   return ARTICLES_THANKS.welcomed
@@ -23,7 +27,7 @@ export async function submitSignup(formName: string, email: string, honeypot: st
   const res = await fetch('/api/form-submit', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ formName, email: email.trim(), honeypot, openedAt }),
+    body: JSON.stringify({ formName, email: email.trim(), honeypot, openedAt, sentAt: Date.now() }),
   })
   const body = await res.json().catch(() => ({}))
   if (!res.ok) {

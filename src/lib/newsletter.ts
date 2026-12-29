@@ -203,6 +203,7 @@ export async function applyNewsletterOptIn({
         html: template.html,
         previewText: template.previewText,
         unsubscribeUrl: unsubUrl,
+        leave: 'personal',
       })
     } catch (err) {
       const m = err instanceof Error ? err.message : 'Unknown error'
@@ -375,6 +376,7 @@ export async function applyArticleOptIn({
         html: template.html,
         previewText: template.previewText,
         unsubscribeUrl: unsubUrl,
+        leave: 'articles',
       })
     } catch (err) {
       const m = err instanceof Error ? err.message : 'Unknown error'
