@@ -15,18 +15,13 @@ vi.mock('@/lib/email/resend', () => ({
     sent.push(m)
   },
 }))
-const resendUpdates: { email: string; unsubscribed: boolean }[] = []
-vi.mock('resend', () => ({
-  Resend: class {
-    contacts = {
-      create: async () => ({}),
-      update: async (u: { email: string; unsubscribed: boolean }) => {
-        resendUpdates.push(u)
-        return {}
-      },
-    }
-    audiences = { list: async () => ({ data: { data: [] } }) }
-  },
+const joined: string[] = []
+const added: string[] = []
+let leftOutside = false
+vi.mock('@/lib/resend-segments', () => ({
+  joinSegment: async (ref: { audienceName: string }) => void joined.push(ref.audienceName),
+  addToSegment: async (ref: { audienceName: string }) => void added.push(ref.audienceName),
+  hasLeftEverything: async () => leftOutside,
 }))
 vi.mock('@/lib/list-return', () => ({
   leftThisListBefore: async () => returning,
@@ -47,29 +42,47 @@ import { articleWelcomeEmail, listWelcomeBackEmail, newsletterWelcomeEmail } fro
 
 beforeEach(() => {
   sent.length = 0
-  resendUpdates.length = 0
+  joined.length = 0
+  added.length = 0
+  leftOutside = false
   returning = false
   process.env.UNSUBSCRIBE_SECRET = 'test-secret'
   process.env.NEWSLETTER_OPTIN_DRY_RUN = 'false'
-  process.env.RESEND_AUDIENCE_PERSONAL_ID = 'aud-personal'
-  process.env.RESEND_AUDIENCE_ARTICLES_ID = 'aud-articles'
 })
 
-// A rejoin left the reader unsubscribed in Resend until the next reconcile
-// (2026-11-07: the test address on three lists), because create leaves an
-// existing contact as it was.
-describe('a join clears the Resend flag', () => {
-  it('Personal', async () => {
-    contact = known(['article_subscriber'])
-    await applyNewsletterOptIn({ email: 'a@x.co', source: 'one-click:test' })
-    expect(resendUpdates).toEqual([expect.objectContaining({ email: 'a@x.co', unsubscribed: false })])
+// joinSegment takes down a leave and addToSegment never does, so which one runs
+// decides whether a stranger's typing can bring back someone who left.
+const doors = [
+  ['Personal', 'personal_subscriber', 'article_subscriber', applyNewsletterOptIn],
+  ['Articles', 'article_subscriber', 'personal_subscriber', applyArticleOptIn],
+] as const
+for (const [name, tag, other, optIn] of doors) {
+  describe(`the ${name} door and Resend`, () => {
+    it('a proven press may take down a leave', async () => {
+      contact = known([other])
+      await optIn({ email: 'a@x.co', source: 'one-click:test', verified: true })
+      expect([joined, added]).toEqual([[name], []])
+    })
+    it('an unproven join never does', async () => {
+      contact = known([other])
+      await optIn({ email: 'a@x.co', source: 'form:test' })
+      expect([joined, added]).toEqual([[], [name]])
+    })
+    it('a reader who left through their mail app gets the way back, not a re-add', async () => {
+      contact = known([other])
+      leftOutside = true
+      expect((await optIn({ email: 'a@x.co', source: 'form:test' })).status).toBe('rejoin-confirm-sent')
+      expect(sent.map((m) => m.subject)).toEqual(['Want back in?'])
+      expect([joined, added]).toEqual([[], []])
+    })
+    it('and their own press brings them back, even where our record says they never left', async () => {
+      contact = known([tag])
+      leftOutside = true
+      expect((await optIn({ email: 'a@x.co', source: 'one-click:test', verified: true })).status).toBe('unsubscribed-rejoin')
+      expect(joined).toEqual([name])
+    })
   })
-  it('Articles', async () => {
-    contact = known(['personal_subscriber'])
-    await applyArticleOptIn({ email: 'a@x.co', source: 'one-click:test' })
-    expect(resendUpdates).toEqual([expect.objectContaining({ email: 'a@x.co', unsubscribed: false })])
-  })
-})
+}
 
 const known = (tags: string[]) => ({ id: 1, tags, first_name: 'Ana', last_name: null, unsubscribed: false, personal_joined_at: '2026-01-01' })
 

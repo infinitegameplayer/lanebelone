@@ -4,12 +4,12 @@
 // email re-sends; this is a restore, not a fresh opt-in.
 
 import { NextRequest, NextResponse } from 'next/server'
-import { Resend } from 'resend'
+import { joinSegment } from '@/lib/resend-segments'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { verifyEmailToken } from '@/lib/unsubscribe-token'
 
 const TAG = 'personal_subscriber'
-const AUDIENCE_NAME = 'Personal'
+const SEGMENT = { audienceName: 'Personal', audienceEnv: 'RESEND_AUDIENCE_PERSONAL_ID' }
 
 export async function POST(req: NextRequest) {
   let body: { email?: string; token?: string }
@@ -57,31 +57,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Update failed' }, { status: 500 })
   }
 
-  // Best-effort Resend audience un-suppression. Do not block on failure.
-  try {
-    const resend = new Resend(process.env.RESEND_API_KEY)
-    const audienceId = process.env.RESEND_AUDIENCE_PERSONAL_ID || (await resolveAudienceIdByName(resend))
-    if (audienceId) {
-      await resend.contacts.update({
-        audienceId,
-        email,
-        unsubscribed: false,
-      })
-    }
-  } catch (err) {
-    const m = err instanceof Error ? err.message : 'Unknown error'
-    console.error('resubscribe resend audience error:', m)
-  }
+  // Best-effort: it logs a failure and never blocks the answer.
+  await joinSegment(SEGMENT, { email })
 
   return NextResponse.json({ ok: true })
-}
-
-async function resolveAudienceIdByName(resend: Resend): Promise<string | null> {
-  try {
-    const list = await resend.audiences.list()
-    const found = list.data?.data?.find((a) => a.name === AUDIENCE_NAME)
-    return found?.id ?? null
-  } catch {
-    return null
-  }
 }
