@@ -6,6 +6,7 @@
 // person looks before anything is sent).
 
 import { HELD_MESSAGE } from '@/lib/form-screen'
+import { signupSource } from '@/lib/signup-source'
 
 // What an articles reader is told depends on what the list did, so no line
 // promises an email that is not coming. The bar and the end-of-article form
@@ -27,7 +28,7 @@ export async function submitSignup(formName: string, email: string, honeypot: st
   const res = await fetch('/api/form-submit', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ formName, email: email.trim(), honeypot, openedAt, sentAt: Date.now() }),
+    body: JSON.stringify({ formName, email: email.trim(), honeypot, openedAt, sentAt: Date.now(), attribution: signupSource() }),
   })
   const body = await res.json().catch(() => ({}))
   if (!res.ok) {

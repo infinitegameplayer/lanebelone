@@ -54,6 +54,25 @@ function articlesRequest() {
   })
 }
 
+describe('form-submit, where a sign-up came from', () => {
+  async function post(attribution: unknown) {
+    await POST(
+      new NextRequest('https://www.lanebelone.com/api/form-submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', origin: 'https://www.lanebelone.com' },
+        body: JSON.stringify({ formName: 'lanebelone-articles', email: 'reader@example.com', honeypot: '', openedAt: Date.now() - 5000, sentAt: Date.now(), attribution }),
+      }),
+    )
+    return lastInsert?.fields
+  }
+  it('keeps the known names only', async () => {
+    expect((await post({ utm_source: 'podcast', role: 'admin' }))?.attribution).toEqual({ utm_source: 'podcast' })
+  })
+  it('keeps nothing when nothing was sent', async () => {
+    expect(await post(undefined)).not.toHaveProperty('attribution')
+  })
+})
+
 describe('form-submit, articles list status', () => {
   it('passes back already-subscribed, so the page does not promise a welcome', async () => {
     applyArticleOptInMock.mockResolvedValueOnce({ status: 'already-subscribed' })
