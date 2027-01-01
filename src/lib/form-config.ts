@@ -16,8 +16,8 @@ export type NativeFormConfig = {
   // Which list the opt-in applies to. Defaults to 'personal' when absent.
   list?: 'personal' | 'article'
   // True when someone marked unsubscribed who asks for the list here gets the
-  // welcome-back email. Without it they get nothing. The speaking form's box is
-  // the one left without, because no ruling has named it (as of 2027-01-01).
+  // welcome-back email. Without it they get nothing. Every form here with a list
+  // carries it, the speaking form included (King-ruled 2027-01-01).
   offersWayBack?: boolean
   allowedOrigins: string[]
 }
@@ -57,6 +57,7 @@ export const FORM_CONFIG_BY_NAME: Record<string, NativeFormConfig> = {
     sourceForm: 'speaking_inquiry',
     contactTag: 'speaking_inquirer',
     newsletterOptIn: 'explicit-checkbox',
+    offersWayBack: true,
     allowedOrigins: LANEBELONE_ORIGINS,
   },
 }
