@@ -1,5 +1,5 @@
 # Architecture Review — lanebelone.com
-_Generated: 2026-04-10_
+_Generated: 2026-04-10. Updated 2027-01-01: the GoDaddy blog scraper and its `cheerio` package were removed, which closes finding 2 and the first fix in section 5._
 
 ---
 
@@ -32,7 +32,6 @@ _Generated: 2026-04-10_
 | `public/sitemap.xml` + `public/robots.txt` | SEO |
 | `vercel.json` | 35 permanent redirects: expired blog slugs → /blog, old GoDaddy paths, social/newsletter redirects |
 | `next.config.ts` | WebP image optimization, Turbopack enabled |
-| `scripts/scrape-blog.js` | One-time dev script (cheerio) for importing blog content from GoDaddy |
 | `tailwind.config.ts` | Tailwind configuration |
 | `CLAUDE.md` | AI session context (auto-loaded by Claude Code) |
 

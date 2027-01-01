@@ -36,7 +36,7 @@ export default function PrivacyPage() {
           Privacy Policy
         </h1>
         <p className="text-parchment/40 text-sm mb-12" style={{ fontFamily: 'var(--font-body)' }}>
-          Effective date: December 2026
+          Effective date: January 2027
         </p>
 
         <div className="flex flex-col gap-10 text-parchment/70 leading-relaxed" style={{ fontFamily: 'var(--font-body)' }}>
@@ -57,7 +57,7 @@ export default function PrivacyPage() {
               This site uses Umami and PostHog to understand how people find and use it: pages viewed, clicks and, in PostHog, recordings of how a page is used, with everything typed into a form masked. PostHog keeps an identifier in your browser. Umami sets no cookies. The site also keeps a short note in your browser of how you first arrived (a link&apos;s campaign tags and the site that sent you) for up to a year, and passes it along when you follow a link to sidequesthq.co or infinitegameos.io. When you write to us or sign up, we keep how you arrived with what you sent, so we can see how people find us. Neither tool runs on the email preferences page. We do not sell or share analytics data with third parties.
             </p>
             <p className="mt-3">
-              Our server also keeps a short record of each page request: the page, the time, the kind of software that asked for it (a browser, a search engine or an AI agent), the browser family, the site that linked to it, the country and a marker that changes every day. The same marker is used on lanebelone.com, sidequesthq.co and infinitegameos.io, so a path between the three sites can be counted within a day. The record holds no name or email, but if your email is linked to your analytics activity, the two could be matched by the time of a visit. Our own database keeps no IP address. In its place we keep a marker that changes every day.
+              Our server also keeps a short record of each page request: the page, the time, the kind of software that asked for it (a browser, a search engine or an AI agent), the browser family, the site that linked to it, the country and a marker that changes every day. The same marker is used on lanebelone.com, sidequesthq.co and infinitegameos.io, so a path between the three sites can be counted within a day. The record holds no name or email, but if your email is linked to your analytics activity, we could match the two by the time of a visit. That link is made on sidequesthq.co when you buy or sign up, and on infinitegameos.io when you sign up. Our own database keeps no IP address. In its place we keep a marker that changes every day.
             </p>
           </div>
 
