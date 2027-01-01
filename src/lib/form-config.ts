@@ -15,6 +15,10 @@ export type NativeFormConfig = {
   newsletterOptIn?: 'implicit' | 'explicit-checkbox'
   // Which list the opt-in applies to. Defaults to 'personal' when absent.
   list?: 'personal' | 'article'
+  // True when someone marked unsubscribed who asks for the list here gets the
+  // welcome-back email. Without it they get nothing. The speaking form's box is
+  // the one left without, because no ruling has named it (as of 2027-01-01).
+  offersWayBack?: boolean
   allowedOrigins: string[]
 }
 
@@ -29,6 +33,7 @@ export const FORM_CONFIG_BY_NAME: Record<string, NativeFormConfig> = {
     sourceSite: 'lanebelone',
     sourceForm: 'newsletter_signup',
     newsletterOptIn: 'implicit',
+    offersWayBack: true,
     allowedOrigins: LANEBELONE_ORIGINS,
   },
   'lanebelone-articles': {
@@ -36,6 +41,7 @@ export const FORM_CONFIG_BY_NAME: Record<string, NativeFormConfig> = {
     sourceForm: 'articles_signup',
     newsletterOptIn: 'implicit',
     list: 'article',
+    offersWayBack: true,
     allowedOrigins: LANEBELONE_ORIGINS,
   },
   'lanebelone-contact': {
@@ -43,6 +49,7 @@ export const FORM_CONFIG_BY_NAME: Record<string, NativeFormConfig> = {
     sourceForm: 'general_contact',
     contactTag: 'lanebelone_inquiry',
     newsletterOptIn: 'explicit-checkbox',
+    offersWayBack: true,
     allowedOrigins: LANEBELONE_ORIGINS,
   },
   'lanebelone-speaking': {

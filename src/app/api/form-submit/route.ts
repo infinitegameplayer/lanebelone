@@ -224,10 +224,11 @@ export async function POST(req: NextRequest) {
   // so on). It goes back to the page so the thank-you never promises a welcome
   // that is not coming.
   let listStatus: string | undefined
-  // A reader who once opted out still reaches the articles opt-in: it sends
-  // the welcome-back note ("Want back in?") and re-adds nobody until they
-  // choose in it (King-ruled 2026-10-25). The Personal list keeps its skip.
-  if (wantsList && (!unsubscribed || config.list === 'article')) {
+  // A reader who once opted out still reaches the opt-in on a form that offers
+  // the way back: it sends the welcome-back note ("Want back in?") and re-adds
+  // nobody until they choose in it (King-ruled for articles 2026-10-25, and for
+  // the Personal form and the message form 2027-01-01).
+  if (wantsList && (!unsubscribed || config.offersWayBack)) {
     try {
       if (config.list === 'article') {
         const result = await applyArticleOptIn({
