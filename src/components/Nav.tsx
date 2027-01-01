@@ -86,12 +86,12 @@ export default function Nav() {
           >
             Resources
           </a>
-          <a
-            href="#connect"
+          <Link
+            href="/#connect"
             className="btn-ghost text-parchment/60 hover:text-parchment"
           >
             Connect
-          </a>
+          </Link>
         </div>
 
         {/* Mobile hamburger */}
@@ -186,8 +186,8 @@ export default function Nav() {
           >
             Resources
           </a>
-          <a
-            href="#connect"
+          <Link
+            href="/#connect"
             className="text-base text-parchment/60 hover:text-parchment transition-colors"
             onClick={() => setMenuOpen(false)}
             style={{
@@ -200,7 +200,7 @@ export default function Nav() {
             }}
           >
             Connect
-          </a>
+          </Link>
         </div>
       )}
     </header>
