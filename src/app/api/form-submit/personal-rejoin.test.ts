@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NextRequest } from 'next/server'
 
-// The Personal notes form and the box on the message form, from someone who once
-// unsubscribed (King-ruled 2027-01-01, replacing his 2026-10-25 ruling that the
+// The Personal notes form and the box on the message and speaking forms, from someone
+// who once unsubscribed (King-ruled 2027-01-01, replacing his 2026-10-25 ruling that the
 // Personal list keeps its skip). They get the welcome-back email, and nothing
 // puts them on the list until they click it.
 
@@ -64,6 +64,7 @@ const WELCOME = "Howdy. (Yes, that's actually my email.)"
 const FORMS = [
   ['lanebelone-newsletter', []],
   ['lanebelone-contact', ['Got your message']],
+  ['lanebelone-speaking', ['Got your speaking inquiry']],
 ] as const
 
 beforeEach(() => {
@@ -141,16 +142,9 @@ describe.each(FORMS)('%s', (formName, reply) => {
   })
 })
 
-it('the message form with the box left alone sends an unsubscribed reader nothing, and Lane still gets the message', async () => {
+it.each(['lanebelone-contact', 'lanebelone-speaking'])('%s with the box left alone sends an unsubscribed reader nothing, and Lane still gets the message', async (formName) => {
   has({ unsubscribed: true })
-  await send('lanebelone-contact', false)
+  await send(formName, false)
   expect(subjects()).toEqual([])
   expect(mails()).toHaveLength(1)
-})
-
-// Not in the 2027-01-01 ruling. Giving it the way back is one line in form-config.ts.
-it('the speaking form still sends an unsubscribed reader nothing', async () => {
-  has({ unsubscribed: true })
-  await send('lanebelone-speaking')
-  expect(subjects()).toEqual([])
 })

@@ -227,7 +227,7 @@ export async function POST(req: NextRequest) {
   // A reader who once opted out still reaches the opt-in on a form that offers
   // the way back: it sends the welcome-back note ("Want back in?") and re-adds
   // nobody until they choose in it (King-ruled for articles 2026-10-25, and for
-  // the Personal form and the message form 2027-01-01).
+  // the Personal, message and speaking forms 2027-01-01).
   if (wantsList && (!unsubscribed || config.offersWayBack)) {
     try {
       if (config.list === 'article') {
