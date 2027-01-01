@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from 'react'
 import { HELD_MESSAGE } from '@/lib/form-screen'
+import { signupSource } from '@/lib/signup-source'
 
 type InquiryFormProps = {
   formName: 'lanebelone-contact' | 'lanebelone-speaking'
@@ -126,6 +127,7 @@ export default function InquiryForm({
           honeypot: website,
           openedAt,
           sentAt: Date.now(),
+          attribution: signupSource(),
         }),
       })
       if (!res.ok) {

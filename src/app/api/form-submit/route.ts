@@ -4,6 +4,7 @@ import { getSupabaseAdmin } from '@/lib/supabase'
 import { lookupNativeFormConfig } from '@/lib/form-config'
 import { sendEmail } from '@/lib/email/resend'
 import { screenPost, TOO_QUICK_MESSAGE, TOO_QUICK_STATUS } from '@/lib/form-screen'
+import { cleanSource } from '@/lib/signup-source'
 import { applyNewsletterOptIn, applyArticleOptIn } from '@/lib/newsletter'
 import {
   cleanName,
@@ -41,6 +42,8 @@ type SubmitBody = {
   // Both from the visitor's clock (form-screen.ts).
   openedAt?: number
   sentAt?: number
+  // Where the visitor came from (signup-source.ts).
+  attribution?: unknown
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -115,6 +118,8 @@ export async function POST(req: NextRequest) {
     if (lastName) auditFields.lastName = lastName
     if (email) auditFields.email = email
     if (message) auditFields.message = message
+    const attribution = cleanSource(body.attribution)
+    if (attribution) auditFields.attribution = attribution
     if (heldBecause) {
       auditFields.possibleSpam = heldBecause
       auditFields.askedFor = askedFor

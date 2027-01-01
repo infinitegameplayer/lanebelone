@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from 'react'
 import { HELD_MESSAGE } from '@/lib/form-screen'
+import { signupSource } from '@/lib/signup-source'
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
@@ -95,6 +96,7 @@ export default function NewsletterForm() {
           honeypot: website,
           openedAt,
           sentAt: Date.now(),
+          attribution: signupSource(),
         }),
       })
       if (!res.ok) {
